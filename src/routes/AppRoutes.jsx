@@ -1,6 +1,4 @@
 import { Link, Navigate, Route, Routes } from 'react-router-dom';
-import { LogOut, ShieldCheck } from 'lucide-react';
-import Button from '@/components/common/Button';
 import useAuth from '@/hooks/useAuth';
 import Login from '@/pages/auth/Login';
 import Register from '@/pages/auth/Register';
@@ -10,6 +8,12 @@ import InstructorDashboard from '@/pages/instructor/Dashboard';
 import EditCourse from '@/pages/instructor/EditCourse';
 import ManageLessons from '@/pages/instructor/ManageLessons';
 import MyCourses from '@/pages/instructor/MyCourses';
+import BrowseCourses from '@/pages/student/BrowseCourses';
+import MyLearning from '@/pages/student/MyLearning';
+import MyProgress from '@/pages/student/MyProgress';
+import ProfileSettings from '@/pages/student/ProfileSettings';
+import StudentCourseDetails from '@/pages/student/StudentCourseDetails';
+import StudentDashboard from '@/pages/student/StudentDashboard';
 import ProtectedRoute, { getRoleHomePath } from '@/routes/ProtectedRoute';
 import { USER_ROLES } from '@/utils/constants';
 
@@ -19,47 +23,6 @@ function RootRedirect() {
     return <Navigate to="/login" replace />;
   }
   return <Navigate to={getRoleHomePath(user.role)} replace />;
-}
-
-function RoleDestinationPlaceholder({ portalTitle, sectionName }) {
-  const { user, logout } = useAuth();
-
-  return (
-    <main className="flex min-h-screen items-center justify-center bg-background px-4 py-10">
-      <section className="edu-card w-full max-w-lg space-y-5 p-8">
-        <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-[10px] bg-[#EEF2FF] text-primary">
-            <ShieldCheck size={22} aria-hidden="true" />
-          </div>
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-secondary">
-              {portalTitle}
-            </p>
-            <h1 className="text-xl font-bold text-heading">{sectionName}</h1>
-          </div>
-        </div>
-
-        <div className="rounded-[10px] border border-border bg-background p-4 text-sm text-text-primary space-y-1">
-          <p>
-            Signed in as <span className="font-semibold text-heading">{user?.name}</span>
-          </p>
-          <p className="text-text-secondary">
-            Email: {user?.email} &middot; Role:{' '}
-            <span className="font-medium capitalize text-primary">{user?.role}</span>
-          </p>
-        </div>
-
-        <p className="text-sm text-text-secondary">
-          This route is protected and ready. Its full page will be implemented in the upcoming
-          stage.
-        </p>
-
-        <Button variant="outline" leftIcon={<LogOut size={16} />} onClick={logout}>
-          Sign out
-        </Button>
-      </section>
-    </main>
-  );
 }
 
 function NotFoundPage() {
@@ -110,15 +73,12 @@ export default function AppRoutes() {
 
       {/* Student Protected Routes */}
       <Route element={<ProtectedRoute allowedRoles={[USER_ROLES.STUDENT]} />}>
-        <Route
-          path="/student/dashboard"
-          element={
-            <RoleDestinationPlaceholder
-              portalTitle="Student Portal"
-              sectionName="Student Dashboard (Coming in Stage 6)"
-            />
-          }
-        />
+        <Route path="/student/dashboard" element={<StudentDashboard />} />
+        <Route path="/student/courses" element={<BrowseCourses />} />
+        <Route path="/student/courses/:courseId" element={<StudentCourseDetails />} />
+        <Route path="/student/my-learning" element={<MyLearning />} />
+        <Route path="/student/progress" element={<MyProgress />} />
+        <Route path="/student/settings" element={<ProfileSettings />} />
         <Route
           path="/student/*"
           element={<Navigate to="/student/dashboard" replace />}
