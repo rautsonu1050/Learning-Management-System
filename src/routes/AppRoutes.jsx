@@ -4,6 +4,7 @@ import Button from '@/components/common/Button';
 import useAuth from '@/hooks/useAuth';
 import Login from '@/pages/auth/Login';
 import Register from '@/pages/auth/Register';
+import InstructorDashboard from '@/pages/instructor/Dashboard';
 import ProtectedRoute, { getRoleHomePath } from '@/routes/ProtectedRoute';
 import { USER_ROLES } from '@/utils/constants';
 
@@ -44,16 +45,13 @@ function RoleDestinationPlaceholder({ portalTitle, sectionName }) {
         </div>
 
         <p className="text-sm text-text-secondary">
-          Stage 3 role-based protection is active. Full dashboard views will be wired here in
-          Stage 4 (Instructor) and Stage 6 (Student).
+          This route is protected and ready. Its full page will be implemented in the upcoming
+          stage.
         </p>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-          <Button variant="outline" leftIcon={<LogOut size={16} />} onClick={logout}>
-            Sign out
-          </Button>
-          <span className="text-xs text-text-muted">Protected route verified</span>
-        </div>
+        <Button variant="outline" leftIcon={<LogOut size={16} />} onClick={logout}>
+          Sign out
+        </Button>
       </section>
     </main>
   );
@@ -93,15 +91,7 @@ export default function AppRoutes() {
 
       {/* Instructor Protected Routes */}
       <Route element={<ProtectedRoute allowedRoles={[USER_ROLES.INSTRUCTOR]} />}>
-        <Route
-          path="/instructor/dashboard"
-          element={
-            <RoleDestinationPlaceholder
-              portalTitle="Instructor Portal"
-              sectionName="Instructor Dashboard"
-            />
-          }
-        />
+        <Route path="/instructor/dashboard" element={<InstructorDashboard />} />
         <Route
           path="/instructor/*"
           element={<Navigate to="/instructor/dashboard" replace />}
@@ -115,7 +105,7 @@ export default function AppRoutes() {
           element={
             <RoleDestinationPlaceholder
               portalTitle="Student Portal"
-              sectionName="Student Dashboard"
+              sectionName="Student Dashboard (Coming in Stage 6)"
             />
           }
         />
