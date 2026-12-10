@@ -1,9 +1,14 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Send } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { MessageSquarePlus, Send } from 'lucide-react';
 import Button from '@/components/common/Button';
+import Modal from '@/components/common/Modal';
 import SearchBar from '@/components/common/SearchBar';
 import DashboardLayout from '@/components/layout/DashboardLayout';
 import PageHeader from '@/components/layout/PageHeader';
+import { INITIAL_COURSES } from '@/data/courses';
+import { INITIAL_STUDENTS } from '@/data/students';
+import { notificationService } from '@/services/notificationService';
+import { USER_ROLES } from '@/utils/constants';
 import { formatRelativeTime } from '@/utils/formatDate';
 
 const STORAGE_KEY = `${import.meta.env.VITE_STORAGE_PREFIX || 'edulearn_'}messages`;
@@ -11,6 +16,7 @@ const STORAGE_KEY = `${import.meta.env.VITE_STORAGE_PREFIX || 'edulearn_'}messag
 const INITIAL_THREADS = [
   {
     id: 'thr-1',
+    studentId: 'stud-1',
     studentName: 'Alex Rivera',
     courseTitle: 'React 19 & Modern Frontend Architecture',
     unread: true,
@@ -25,6 +31,7 @@ const INITIAL_THREADS = [
   },
   {
     id: 'thr-2',
+    studentId: 'stud-2',
     studentName: 'Maya Lin',
     courseTitle: 'Design Systems with Tailwind CSS v4',
     unread: false,
@@ -45,6 +52,7 @@ const INITIAL_THREADS = [
   },
   {
     id: 'thr-3',
+    studentId: 'stud-4',
     studentName: 'Sofia Morales',
     courseTitle: 'Node.js, Express & MongoDB Backend APIs',
     unread: true,
@@ -79,9 +87,24 @@ export default function Messages() {
   const [query, setQuery] = useState('');
   const [draft, setDraft] = useState('');
 
+  const [isComposeOpen, setIsComposeOpen] = useState(false);
+  const [recipientId, setRecipientId] = useState(INITIAL_STUDENTS[0]?.id || '');
+  const [courseTitle, setCourseTitle] = useState(INITIAL_COURSES[0]?.title || '');
+  const [composeText, setComposeText] = useState('');
+
+  const reloadThreads = useCallback(() => {
+    setThreads(readThreads());
+  }, []);
+
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(threads));
-  }, [threads]);
+    window.addEventListener('storage', reloadThreads);
+    return () => window.removeEventListener('storage', reloadThreads);
+  }, [reloadThreads]);
+
+  const saveThreads = (nextThreads) => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(nextThreads));
+    setThreads(nextThreads);
+  };
 
   const filteredThreads = useMemo(() => {
     const normalized = query.trim().toLowerCase();
@@ -93,12 +116,13 @@ export default function Messages() {
     );
   }, [threads, query]);
 
-  const activeThread = threads.find((t) => t.id === selectedId) || filteredThreads[0] || null;
+  const activeThread =
+    threads.find((t) => t.id === selectedId) || filteredThreads[0] || null;
 
   const handleSelectThread = (threadId) => {
     setSelectedId(threadId);
-    setThreads((prev) =>
-      prev.map((t) => (t.id === threadId ? { ...t, unread: false } : t))
+    saveThreads(
+      threads.map((t) => (t.id === threadId ? { ...t, unread: false } : t))
     );
   };
 
@@ -113,25 +137,74 @@ export default function Messages() {
       sentAt: new Date().toISOString(),
     };
 
-    setThreads((prev) =>
-      prev.map((t) =>
-        t.id === activeThread.id
-          ? { ...t, unread: false, messages: [...t.messages, newMessage] }
-          : t
-      )
+    const nextThreads = threads.map((t) =>
+      t.id === activeThread.id
+        ? { ...t, unread: false, messages: [...t.messages, newMessage] }
+        : t
     );
+
+    saveThreads(nextThreads);
+    notificationService.push({
+      targetRole: USER_ROLES.STUDENT,
+      title: `New message from Instructor in ${activeThread.courseTitle}`,
+      link: '/student/messages',
+    });
     setDraft('');
+  };
+
+  const handleComposeSubmit = (event) => {
+    event.preventDefault();
+    if (!composeText.trim()) return;
+
+    const student =
+      INITIAL_STUDENTS.find((s) => s.id === recipientId) || INITIAL_STUDENTS[0];
+
+    const newThread = {
+      id: `thr-${Date.now()}`,
+      studentId: student.id,
+      studentName: student.name,
+      courseTitle,
+      unread: false,
+      messages: [
+        {
+          id: `m-${Date.now()}`,
+          sender: 'instructor',
+          text: composeText.trim(),
+          sentAt: new Date().toISOString(),
+        },
+      ],
+    };
+
+    saveThreads([newThread, ...threads]);
+    notificationService.push({
+      targetRole: USER_ROLES.STUDENT,
+      title: `Instructor sent you a message about ${courseTitle}`,
+      link: '/student/messages',
+    });
+
+    setSelectedId(newThread.id);
+    setComposeText('');
+    setIsComposeOpen(false);
   };
 
   return (
     <DashboardLayout>
       <PageHeader
         title="Messages"
-        subtitle="Respond to student questions and course discussions."
+        subtitle="Send announcements, answer student questions, and follow up on coursework."
         breadcrumbs={[
           { label: 'Dashboard', to: '/instructor/dashboard' },
           { label: 'Messages' },
         ]}
+        actions={
+          <Button
+            variant="primary"
+            leftIcon={<MessageSquarePlus size={16} />}
+            onClick={() => setIsComposeOpen(true)}
+          >
+            Message Student
+          </Button>
+        }
       />
 
       <div className="edu-card grid min-h-[520px] grid-cols-1 overflow-hidden lg:grid-cols-12">
@@ -207,7 +280,7 @@ export default function Messages() {
                     <div
                       key={msg.id}
                       className={[
-                        'flex flex-col max-w-lg rounded-[12px] p-3.5 text-sm',
+                        'flex max-w-lg flex-col rounded-[12px] p-3.5 text-sm',
                         isInstructor
                           ? 'ml-auto bg-primary text-white'
                           : 'border border-border bg-surface text-text-primary',
@@ -254,6 +327,85 @@ export default function Messages() {
           )}
         </section>
       </div>
+
+      {/* Compose Message Modal */}
+      <Modal
+        isOpen={isComposeOpen}
+        onClose={() => setIsComposeOpen(false)}
+        title="Send Message to Student"
+        size="sm"
+      >
+        <form onSubmit={handleComposeSubmit} className="space-y-4">
+          <div>
+            <label
+              htmlFor="compose-student"
+              className="mb-1.5 block text-sm font-medium text-heading"
+            >
+              Student
+            </label>
+            <select
+              id="compose-student"
+              value={recipientId}
+              onChange={(e) => setRecipientId(e.target.value)}
+              className="h-[42px] w-full rounded-[10px] border border-border bg-surface px-3 text-sm text-text-primary focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+            >
+              {INITIAL_STUDENTS.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name} ({s.email})
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label
+              htmlFor="compose-course"
+              className="mb-1.5 block text-sm font-medium text-heading"
+            >
+              Course
+            </label>
+            <select
+              id="compose-course"
+              value={courseTitle}
+              onChange={(e) => setCourseTitle(e.target.value)}
+              className="h-[42px] w-full rounded-[10px] border border-border bg-surface px-3 text-sm text-text-primary focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+            >
+              {INITIAL_COURSES.map((c) => (
+                <option key={c.id} value={c.title}>
+                  {c.title}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label
+              htmlFor="compose-text"
+              className="mb-1.5 block text-sm font-medium text-heading"
+            >
+              Message
+            </label>
+            <textarea
+              id="compose-text"
+              rows={4}
+              required
+              value={composeText}
+              onChange={(e) => setComposeText(e.target.value)}
+              placeholder="Write your message to the student..."
+              className="w-full rounded-[10px] border border-border bg-surface px-3.5 py-2.5 text-sm text-text-primary focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+            />
+          </div>
+
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" onClick={() => setIsComposeOpen(false)}>
+              Cancel
+            </Button>
+            <Button type="submit" variant="primary">
+              Send Message
+            </Button>
+          </div>
+        </form>
+      </Modal>
     </DashboardLayout>
   );
 }
