@@ -1,5 +1,6 @@
 import { INITIAL_COURSES } from '@/data/courses';
-import { STORAGE_KEYS } from '@/utils/constants';
+import { notificationService } from '@/services/notificationService';
+import { STORAGE_KEYS, USER_ROLES } from '@/utils/constants';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
 const USE_MOCK = import.meta.env.VITE_USE_MOCK_DATA !== 'false';
@@ -110,6 +111,15 @@ export const courseService = {
 
     const updated = [newCourse, ...courses];
     writeStoredCourses(updated);
+
+    if (newCourse.status === 'published') {
+      notificationService.push({
+        targetRole: USER_ROLES.STUDENT,
+        title: `New course published: ${newCourse.title}`,
+        link: `/student/courses/${newCourse.id}`,
+      });
+    }
+
     return newCourse;
   },
 
@@ -146,6 +156,15 @@ export const courseService = {
     const nextCourses = [...courses];
     nextCourses[index] = updatedCourse;
     writeStoredCourses(nextCourses);
+
+    if (existing.status !== 'published' && updatedCourse.status === 'published') {
+      notificationService.push({
+        targetRole: USER_ROLES.STUDENT,
+        title: `New course published: ${updatedCourse.title}`,
+        link: `/student/courses/${updatedCourse.id}`,
+      });
+    }
+
     return updatedCourse;
   },
 
@@ -199,7 +218,17 @@ export const courseService = {
         : mod
     );
 
-    return this.updateCourse(courseId, { modules: nextModules });
+    const updated = await this.updateCourse(courseId, { modules: nextModules });
+
+    if (updated.status === 'published') {
+      notificationService.push({
+        targetRole: USER_ROLES.STUDENT,
+        title: `New lesson added to ${updated.title}: ${newLesson.title}`,
+        link: `/student/courses/${updated.id}/learn`,
+      });
+    }
+
+    return updated;
   },
 
   async deleteLesson(courseId, moduleId, lessonId) {
