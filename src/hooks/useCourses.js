@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { courseService } from '@/services/courseService';
+import { STORAGE_KEYS } from '@/utils/constants';
 
 export function filterAndSortCourses(
   courses = [],
@@ -60,6 +61,15 @@ export function useCourses() {
 
   useEffect(() => {
     fetchCourses();
+
+    const handleStorage = (event) => {
+      if (!event.key || event.key === STORAGE_KEYS.COURSES) {
+        fetchCourses();
+      }
+    };
+
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
   }, [fetchCourses]);
 
   const createCourse = useCallback(async (payload, instructor) => {
