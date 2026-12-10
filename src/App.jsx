@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { BookOpen, GraduationCap, Plus, Star, Users } from 'lucide-react';
 import Button from '@/components/common/Button';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
+import CoursePerformance from '@/components/dashboard/CoursePerformance';
 import EnrollmentChart from '@/components/dashboard/EnrollmentChart';
 import StatsCard from '@/components/dashboard/StatsCard';
 import DashboardLayout from '@/components/layout/DashboardLayout';
@@ -38,7 +39,7 @@ function Stage4LivePreview() {
     <DashboardLayout>
       <PageHeader
         title="Welcome back, Dr. Sarah Jenkins"
-        subtitle="Stage 4 Live Preview — Layout, Stats Cards & Enrollment Chart"
+        subtitle="Stage 4 Live Preview — Stats, Enrollment Trend & Course Performance"
         actions={
           <Button variant="primary" leftIcon={<Plus size={16} />}>
             Create Course
@@ -80,7 +81,13 @@ function Stage4LivePreview() {
         />
       </section>
 
-      <EnrollmentChart trends={data.enrollmentTrends} />
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+        <EnrollmentChart trends={data.enrollmentTrends} />
+        <CoursePerformance
+          performanceData={data.coursePerformance}
+          popularCourses={data.popularCourses}
+        />
+      </div>
     </DashboardLayout>
   );
 }
