@@ -30,6 +30,24 @@ function countCourseLessons(course) {
   );
 }
 
+async function apiRequest(endpoint, options = {}) {
+  const token = localStorage.getItem(STORAGE_KEYS.AUTH_TOKEN);
+  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...options.headers,
+    },
+    ...options,
+  });
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.message || 'Student request failed.');
+  }
+  return data;
+}
+
 const DEFAULT_PROGRESS_MAP = {
   'stud-1:course-react-19': ['les-r1-1', 'les-r1-2'],
   'stud-1:course-tailwind-ui': ['les-t1-1'],
@@ -38,9 +56,20 @@ const DEFAULT_PROGRESS_MAP = {
 export const studentService = {
   async getAllStudents() {
     if (!USE_MOCK) {
-      const response = await fetch(`${API_BASE_URL}/students`);
-      if (!response.ok) throw new Error('Failed to load students.');
-      return response.json();
+      const users = await apiRequest('/auth/students');
+      return users.map((u) => ({
+        id: u.id,
+        name: u.name,
+        email: u.email,
+        enrolledCourseIds: u.enrolledCourseIds || [],
+        progress: u.progress ?? 0,
+        completedLessons: u.completedLessons ?? 0,
+        totalLessons: u.totalLessons ?? 0,
+        avgQuizScore: u.avgQuizScore ?? 0,
+        status: u.status || 'active',
+        joinedAt: u.createdAt || new Date().toISOString(),
+        lastActiveAt: u.updatedAt || new Date().toISOString(),
+      }));
     }
     return INITIAL_STUDENTS;
   },
@@ -69,6 +98,33 @@ export const studentService = {
   },
 
   async getEnrolledCourses(user) {
+    if (!user) return [];
+
+    if (!USE_MOCK) {
+      const [enrollments, courses] = await Promise.all([
+        apiRequest('/enrollments/my'),
+        apiRequest('/courses'),
+      ]);
+
+      return enrollments
+        .map((enrollment) => {
+          const course = courses.find((c) => c.id === enrollment.courseId);
+          if (!course) return null;
+
+          const completedIds = enrollment.completedLessonIds || [];
+          const totalLessons = countCourseLessons(course);
+          return {
+            ...course,
+            enrollmentId: enrollment.id,
+            enrolledAt: enrollment.enrolledAt,
+            completedLessonIds: completedIds,
+            totalLessons,
+            progress: Number(enrollment.progress || 0),
+          };
+        })
+        .filter(Boolean);
+    }
+
     const courses = readStorage(STORAGE_KEYS.COURSES, INITIAL_COURSES);
     const enrollments = this.getEnrollmentsForUser(user);
 
@@ -102,17 +158,10 @@ export const studentService = {
     }
 
     if (!USE_MOCK) {
-      const token = localStorage.getItem(STORAGE_KEYS.AUTH_TOKEN);
-      const response = await fetch(`${API_BASE_URL}/enrollments`, {
+      return apiRequest('/enrollments', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
         body: JSON.stringify({ courseId: course.id }),
       });
-      if (!response.ok) throw new Error('Enrollment failed.');
-      return response.json();
     }
 
     const enrollments = readStorage(STORAGE_KEYS.ENROLLMENTS, INITIAL_ENROLLMENTS);
@@ -142,7 +191,6 @@ export const studentService = {
 
     writeStorage(STORAGE_KEYS.ENROLLMENTS, [newEnrollment, ...enrollments]);
 
-    // Sync course enrolledCount
     const courses = readStorage(STORAGE_KEYS.COURSES, INITIAL_COURSES);
     const updatedCourses = courses.map((c) =>
       c.id === course.id
@@ -155,7 +203,15 @@ export const studentService = {
   },
 
   async toggleLessonCompletion(user, course, lessonId) {
-    if (!user || !course || !lessonId) return [];
+    if (!user || !course || !lessonId) {
+      return { completedLessonIds: [], progress: 0 };
+    }
+
+    if (!USE_MOCK) {
+      return apiRequest(`/enrollments/${course.id}/lessons/${lessonId}`, {
+        method: 'PATCH',
+      });
+    }
 
     const progressMap = readStorage(STORAGE_KEYS.PROGRESS, DEFAULT_PROGRESS_MAP);
     const key = `${user.id}:${course.id}`;
@@ -173,7 +229,6 @@ export const studentService = {
     const nextProgress =
       totalLessons > 0 ? Math.round((nextIds.length / totalLessons) * 100) : 0;
 
-    // Sync enrollment record progress & status
     const enrollments = readStorage(STORAGE_KEYS.ENROLLMENTS, INITIAL_ENROLLMENTS);
     const updatedEnrollments = enrollments.map((item) => {
       if (

@@ -23,9 +23,7 @@ export default function StudentNavbar({ onOpenSidebar }) {
   const navigate = useNavigate();
 
   const [searchValue, setSearchValue] = useState('');
-  const [notifications, setNotifications] = useState(() =>
-    notificationService.getForRole(USER_ROLES.STUDENT)
-  );
+  const [notifications, setNotifications] = useState([]);
   const [isNotifOpen, setIsNotifOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
 
@@ -34,16 +32,23 @@ export default function StudentNavbar({ onOpenSidebar }) {
 
   const unreadCount = notifications.filter((item) => item.unread).length;
 
-  const refreshNotifications = useCallback(() => {
-    setNotifications(notificationService.getForRole(USER_ROLES.STUDENT));
+  const refreshNotifications = useCallback(async () => {
+    const list = await notificationService.getForRole(USER_ROLES.STUDENT);
+    setNotifications(Array.isArray(list) ? list : []);
   }, []);
 
   useEffect(() => {
+    refreshNotifications();
+    const intervalId = setInterval(refreshNotifications, 15000);
+
     window.addEventListener(NOTIF_EVENT, refreshNotifications);
     window.addEventListener('storage', refreshNotifications);
+    window.addEventListener('focus', refreshNotifications);
     return () => {
+      clearInterval(intervalId);
       window.removeEventListener(NOTIF_EVENT, refreshNotifications);
       window.removeEventListener('storage', refreshNotifications);
+      window.removeEventListener('focus', refreshNotifications);
     };
   }, [refreshNotifications]);
 
@@ -82,8 +87,9 @@ export default function StudentNavbar({ onOpenSidebar }) {
     );
   };
 
-  const handleMarkAllRead = () => {
-    setNotifications(notificationService.markAllRead(USER_ROLES.STUDENT));
+  const handleMarkAllRead = async () => {
+    const updated = await notificationService.markAllRead(USER_ROLES.STUDENT);
+    setNotifications(Array.isArray(updated) ? updated : []);
   };
 
   return (
@@ -116,6 +122,7 @@ export default function StudentNavbar({ onOpenSidebar }) {
             onClick={() => {
               setIsNotifOpen((prev) => !prev);
               setIsProfileOpen(false);
+              refreshNotifications();
             }}
             aria-label={`Notifications${unreadCount > 0 ? `, ${unreadCount} unread` : ''}`}
             aria-expanded={isNotifOpen}

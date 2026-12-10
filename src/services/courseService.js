@@ -75,10 +75,11 @@ export const courseService = {
   },
 
   async createCourse(payload, instructor = null) {
+    const thumbnail = payload.thumbnail?.trim() || createDefaultThumbnail(payload.title);
     if (!USE_MOCK) {
       return apiRequest('/courses', {
         method: 'POST',
-        body: JSON.stringify(payload),
+        body: JSON.stringify({ ...payload, thumbnail }),
       });
     }
 
@@ -97,7 +98,7 @@ export const courseService = {
       status: payload.status === 'published' ? 'published' : 'draft',
       instructorId: instructor?.id || 'inst-1',
       instructorName: instructor?.name || 'Dr. Sarah Jenkins',
-      thumbnail: payload.thumbnail?.trim() || createDefaultThumbnail(payload.title),
+      thumbnail,
       description: payload.description.trim(),
       updatedAt: new Date().toISOString(),
       modules: [
@@ -183,12 +184,19 @@ export const courseService = {
   },
 
   async addModule(courseId, moduleTitle) {
-    const course = await this.getCourseById(courseId);
     const trimmed = moduleTitle.trim();
     if (!trimmed) {
       throw new Error('Module title is required.');
     }
 
+    if (!USE_MOCK) {
+      return apiRequest(`/courses/${courseId}/modules`, {
+        method: 'POST',
+        body: JSON.stringify({ title: trimmed }),
+      });
+    }
+
+    const course = await this.getCourseById(courseId);
     const nextModules = [
       ...(course.modules || []),
       {
@@ -202,15 +210,23 @@ export const courseService = {
   },
 
   async addLesson(courseId, moduleId, lessonPayload) {
-    const course = await this.getCourseById(courseId);
-    const newLesson = {
-      id: `les-${Date.now()}`,
+    const lessonBody = {
       title: lessonPayload.title.trim(),
       duration: lessonPayload.duration?.trim() || '10:00',
       videoUrl: lessonPayload.videoUrl?.trim() || '',
       resourceName: lessonPayload.resourceName?.trim() || '',
       summary: lessonPayload.summary?.trim() || '',
     };
+
+    if (!USE_MOCK) {
+      return apiRequest(`/courses/${courseId}/modules/${moduleId}/lessons`, {
+        method: 'POST',
+        body: JSON.stringify(lessonBody),
+      });
+    }
+
+    const course = await this.getCourseById(courseId);
+    const newLesson = { id: `les-${Date.now()}`, ...lessonBody };
 
     const nextModules = (course.modules || []).map((mod) =>
       mod.id === moduleId
@@ -232,6 +248,12 @@ export const courseService = {
   },
 
   async deleteLesson(courseId, moduleId, lessonId) {
+    if (!USE_MOCK) {
+      return apiRequest(`/courses/${courseId}/modules/${moduleId}/lessons/${lessonId}`, {
+        method: 'DELETE',
+      });
+    }
+
     const course = await this.getCourseById(courseId);
     const nextModules = (course.modules || []).map((mod) =>
       mod.id === moduleId

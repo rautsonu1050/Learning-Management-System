@@ -35,9 +35,10 @@ export default function VideoLesson() {
     setIsLoading(true);
     setError('');
     try {
-      const [loadedCourse, linkedQuiz] = await Promise.all([
+      const [loadedCourse, linkedQuiz, enrolledList] = await Promise.all([
         courseService.getCourseById(courseId),
         quizService.getQuizByCourseId(courseId),
+        user ? studentService.getEnrolledCourses(user) : [],
       ]);
       setCourse(loadedCourse);
       setCourseQuiz(linkedQuiz);
@@ -47,9 +48,8 @@ export default function VideoLesson() {
         setActiveLessonId((prev) => prev || firstLesson.id);
       }
 
-      if (user) {
-        setCompletedIds(studentService.getCompletedLessonIds(user.id, courseId));
-      }
+      const matched = enrolledList.find((item) => item.id === courseId);
+      setCompletedIds(matched?.completedLessonIds || []);
     } catch (err) {
       setError(err.message || 'Unable to load course lessons.');
     } finally {
@@ -84,7 +84,7 @@ export default function VideoLesson() {
       course,
       activeLesson.id
     );
-    setCompletedIds(result.completedLessonIds);
+    setCompletedIds(result.completedLessonIds || []);
   };
 
   const isCurrentCompleted = activeLesson
@@ -137,7 +137,6 @@ export default function VideoLesson() {
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
-          {/* Left: Video Player & Controls */}
           <div className="space-y-5 xl:col-span-8">
             <div className="edu-card overflow-hidden">
               {activeLesson.videoUrl ? (
@@ -195,7 +194,6 @@ export default function VideoLesson() {
                   </div>
                 )}
 
-                {/* Previous / Next Navigation */}
                 <div className="flex items-center justify-between border-t border-border pt-4">
                   <Button
                     size="sm"
@@ -229,7 +227,6 @@ export default function VideoLesson() {
             </div>
           </div>
 
-          {/* Right: Progress & Curriculum */}
           <aside className="space-y-4 xl:col-span-4">
             <div className="edu-card space-y-3 p-5">
               <div className="flex items-center justify-between text-sm">

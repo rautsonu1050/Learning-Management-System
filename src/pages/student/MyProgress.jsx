@@ -18,20 +18,9 @@ import PageHeader from '@/components/layout/PageHeader';
 import StudentNavbar from '@/components/layout/StudentNavbar';
 import StudentSidebar from '@/components/layout/StudentSidebar';
 import useAuth from '@/hooks/useAuth';
+import { quizService } from '@/services/quizService';
 import { studentService } from '@/services/studentService';
-import { COLORS, STORAGE_KEYS } from '@/utils/constants';
-
-function readQuizResults(userId) {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEYS.QUIZ_RESULTS);
-    const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed)
-      ? parsed.filter((item) => item.studentId === userId)
-      : [];
-  } catch {
-    return [];
-  }
-}
+import { COLORS } from '@/utils/constants';
 
 export default function MyProgress() {
   const { user } = useAuth();
@@ -49,10 +38,13 @@ export default function MyProgress() {
       }
       setIsLoading(true);
       try {
-        const list = await studentService.getEnrolledCourses(user);
+        const [list, attempts] = await Promise.all([
+          studentService.getEnrolledCourses(user),
+          quizService.getStudentAttempts(user.id),
+        ]);
         if (active) {
           setEnrolledCourses(list);
-          setQuizResults(readQuizResults(user.id));
+          setQuizResults(Array.isArray(attempts) ? attempts : []);
         }
       } finally {
         if (active) setIsLoading(false);
@@ -170,7 +162,6 @@ export default function MyProgress() {
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
-              {/* Progress Bar Chart */}
               <section className="edu-card space-y-4 p-6">
                 <div>
                   <h2 className="text-base font-semibold text-heading">
@@ -224,7 +215,6 @@ export default function MyProgress() {
                 </div>
               </section>
 
-              {/* Course Breakdown List */}
               <section className="edu-card space-y-4 p-6">
                 <div>
                   <h2 className="text-base font-semibold text-heading">Course Breakdown</h2>

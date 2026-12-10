@@ -1,68 +1,18 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CheckCircle2, FileText, Plus } from 'lucide-react';
 import Button from '@/components/common/Button';
+import LoadingSpinner from '@/components/common/LoadingSpinner';
 import Modal from '@/components/common/Modal';
 import SearchBar from '@/components/common/SearchBar';
 import DashboardLayout from '@/components/layout/DashboardLayout';
 import PageHeader from '@/components/layout/PageHeader';
-import { notificationService } from '@/services/notificationService';
-import { STATUS_STYLES, USER_ROLES } from '@/utils/constants';
+import { communityService } from '@/services/communityService';
+import { STATUS_STYLES } from '@/utils/constants';
 import { formatShortDate } from '@/utils/formatDate';
 
-const STORAGE_KEY = `${import.meta.env.VITE_STORAGE_PREFIX || 'edulearn_'}assignments`;
-
-const INITIAL_ASSIGNMENTS = [
-  {
-    id: 'asg-1',
-    title: 'React 19 Context Optimization Lab',
-    courseTitle: 'React 19 & Modern Frontend Architecture',
-    studentName: 'Alex Rivera',
-    submittedAt: '2026-12-08T14:20:00Z',
-    status: 'pending',
-    score: null,
-    feedback: '',
-    artifactName: 'context-memo-lab.zip',
-  },
-  {
-    id: 'asg-2',
-    title: 'Accessible Modal & Focus Trap Audit',
-    courseTitle: 'Design Systems with Tailwind CSS v4',
-    studentName: 'Maya Lin',
-    submittedAt: '2026-12-07T09:15:00Z',
-    status: 'approved',
-    score: 96,
-    feedback: 'Clean keyboard handling and ARIA attributes throughout.',
-    artifactName: 'modal-accessibility-report.pdf',
-  },
-  {
-    id: 'asg-3',
-    title: 'Express JWT Middleware Implementation',
-    courseTitle: 'Node.js, Express & MongoDB Backend APIs',
-    studentName: 'Sofia Morales',
-    submittedAt: '2026-12-06T17:40:00Z',
-    status: 'pending',
-    score: null,
-    feedback: '',
-    artifactName: 'auth-middleware.js',
-  },
-];
-
-function readAssignments() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_ASSIGNMENTS));
-      return INITIAL_ASSIGNMENTS;
-    }
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : INITIAL_ASSIGNMENTS;
-  } catch {
-    return INITIAL_ASSIGNMENTS;
-  }
-}
-
 export default function Assignments() {
-  const [assignments, setAssignments] = useState(readAssignments);
+  const [assignments, setAssignments] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
 
@@ -74,19 +24,21 @@ export default function Assignments() {
   const [newTitle, setNewTitle] = useState('');
   const [newCourse, setNewCourse] = useState('React 19 & Modern Frontend Architecture');
 
-  const reloadAssignments = useCallback(() => {
-    setAssignments(readAssignments());
+  const loadAssignments = useCallback(async () => {
+    setIsLoading(true);
+    try {
+      const list = await communityService.getAssignments();
+      setAssignments(list);
+    } finally {
+      setIsLoading(false);
+    }
   }, []);
 
   useEffect(() => {
-    window.addEventListener('storage', reloadAssignments);
-    return () => window.removeEventListener('storage', reloadAssignments);
-  }, [reloadAssignments]);
-
-  const saveAssignments = (nextList) => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(nextList));
-    setAssignments(nextList);
-  };
+    loadAssignments();
+    window.addEventListener('storage', loadAssignments);
+    return () => window.removeEventListener('storage', loadAssignments);
+  }, [loadAssignments]);
 
   const filtered = useMemo(() => {
     const normalized = query.trim().toLowerCase();
@@ -103,56 +55,30 @@ export default function Assignments() {
 
   const openGradeModal = (item) => {
     setGradingItem(item);
-    setScoreInput(item.score !== null ? String(item.score) : '90');
+    setScoreInput(item.score !== null && item.score !== undefined ? String(item.score) : '90');
     setFeedbackInput(item.feedback || '');
   };
 
-  const handleSaveGrade = () => {
+  const handleSaveGrade = async () => {
     if (!gradingItem) return;
-    const numericScore = Math.min(100, Math.max(0, Number(scoreInput) || 0));
-    const nextList = assignments.map((item) =>
-      item.id === gradingItem.id
-        ? {
-            ...item,
-            status: 'approved',
-            score: numericScore,
-            feedback: feedbackInput.trim(),
-          }
-        : item
-    );
-    saveAssignments(nextList);
-
-    notificationService.push({
-      targetRole: USER_ROLES.STUDENT,
-      title: `Assignment graded (${numericScore}/100): ${gradingItem.title}`,
-      link: '/student/assignments',
+    const updated = await communityService.gradeAssignment(gradingItem.id, {
+      score: scoreInput,
+      feedback: feedbackInput,
     });
-
+    setAssignments((prev) =>
+      prev.map((item) => (item.id === gradingItem.id ? updated : item))
+    );
     setGradingItem(null);
   };
 
-  const handleCreateAssignment = (event) => {
+  const handleCreateAssignment = async (event) => {
     event.preventDefault();
     if (!newTitle.trim()) return;
-    const created = {
-      id: `asg-${Date.now()}`,
+    const created = await communityService.createAssignment({
       title: newTitle.trim(),
       courseTitle: newCourse,
-      studentName: 'Unassigned (Published Prompt)',
-      submittedAt: new Date().toISOString(),
-      status: 'pending',
-      score: null,
-      feedback: '',
-      artifactName: 'assignment-brief.pdf',
-    };
-    saveAssignments([created, ...assignments]);
-
-    notificationService.push({
-      targetRole: USER_ROLES.STUDENT,
-      title: `New assignment posted: ${created.title}`,
-      link: '/student/assignments',
     });
-
+    setAssignments((prev) => [created, ...prev]);
     setNewTitle('');
     setIsCreateOpen(false);
   };
@@ -198,7 +124,11 @@ export default function Assignments() {
         </select>
       </section>
 
-      {filtered.length === 0 ? (
+      {isLoading ? (
+        <div className="flex min-h-[240px] items-center justify-center">
+          <LoadingSpinner size="lg" showLabel label="Loading assignments..." />
+        </div>
+      ) : filtered.length === 0 ? (
         <div className="edu-card p-10 text-center text-sm text-text-secondary">
           No assignment submissions match your filter.
         </div>
@@ -238,7 +168,7 @@ export default function Assignments() {
                       <FileText size={12} aria-hidden="true" />
                       <span>{item.artifactName}</span>
                     </span>
-                    {item.score !== null && (
+                    {item.score !== null && item.score !== undefined && (
                       <span className="inline-flex items-center gap-1 font-semibold text-[#15803D]">
                         <CheckCircle2 size={13} aria-hidden="true" />
                         <span>Score: {item.score}/100</span>
@@ -260,7 +190,6 @@ export default function Assignments() {
         </div>
       )}
 
-      {/* Grade Modal */}
       <Modal
         isOpen={Boolean(gradingItem)}
         onClose={() => setGradingItem(null)}
@@ -315,7 +244,6 @@ export default function Assignments() {
         </div>
       </Modal>
 
-      {/* Create Assignment Modal */}
       <Modal
         isOpen={isCreateOpen}
         onClose={() => setIsCreateOpen(false)}

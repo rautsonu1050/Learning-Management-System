@@ -38,15 +38,15 @@ export default function StudentCourseDetails() {
     setIsLoading(true);
     setError('');
     try {
-      const result = await courseService.getCourseById(courseId);
+      const [result, enrolledList] = await Promise.all([
+        courseService.getCourseById(courseId),
+        user ? studentService.getEnrolledCourses(user) : [],
+      ]);
       setCourse(result);
 
-      if (user) {
-        const enrollments = studentService.getEnrollmentsForUser(user);
-        const enrolled = enrollments.some((item) => item.courseId === courseId);
-        setIsEnrolled(enrolled);
-        setCompletedIds(studentService.getCompletedLessonIds(user.id, courseId));
-      }
+      const matched = enrolledList.find((item) => item.id === courseId);
+      setIsEnrolled(Boolean(matched));
+      setCompletedIds(matched?.completedLessonIds || []);
     } catch (err) {
       setError(err.message || 'Course not found.');
     } finally {
@@ -105,7 +105,6 @@ export default function StudentCourseDetails() {
         </div>
       ) : (
         <div className="space-y-6">
-          {/* Course Summary Banner */}
           <section className="edu-card grid grid-cols-1 gap-6 p-6 lg:grid-cols-3">
             <div className="overflow-hidden rounded-[12px] border border-border bg-sidebar">
               <img
@@ -185,7 +184,6 @@ export default function StudentCourseDetails() {
             </div>
           </section>
 
-          {/* Curriculum */}
           <section className="edu-card space-y-4 p-6">
             <div>
               <h2 className="text-base font-semibold text-heading">Course Syllabus</h2>

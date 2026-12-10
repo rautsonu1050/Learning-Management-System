@@ -1,6 +1,8 @@
 import { notificationService } from '@/services/notificationService';
 import { STORAGE_KEYS, USER_ROLES } from '@/utils/constants';
 
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
+const USE_MOCK = import.meta.env.VITE_USE_MOCK_DATA !== 'false';
 const QUIZZES_STORAGE_KEY = `${import.meta.env.VITE_STORAGE_PREFIX || 'edulearn_'}quizzes`;
 
 export const INITIAL_QUIZZES = [
@@ -146,6 +148,24 @@ function writeQuizResults(results) {
   localStorage.setItem(STORAGE_KEYS.QUIZ_RESULTS, JSON.stringify(results));
 }
 
+async function apiRequest(endpoint, options = {}) {
+  const token = localStorage.getItem(STORAGE_KEYS.AUTH_TOKEN);
+  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...options.headers,
+    },
+    ...options,
+  });
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.message || 'Quiz request failed.');
+  }
+  return data;
+}
+
 export function calculateQuizScore(quiz, selectedAnswers = {}) {
   const questions = quiz?.questions || [];
   if (questions.length === 0) {
@@ -192,10 +212,16 @@ export function calculateQuizScore(quiz, selectedAnswers = {}) {
 
 export const quizService = {
   async getQuizzes() {
+    if (!USE_MOCK) {
+      return apiRequest('/quizzes');
+    }
     return readQuizzes();
   },
 
   async getQuizById(quizId) {
+    if (!USE_MOCK) {
+      return apiRequest(`/quizzes/${quizId}`);
+    }
     const quizzes = readQuizzes();
     const quiz = quizzes.find((q) => q.id === quizId);
     if (!quiz) throw new Error('Quiz not found.');
@@ -203,11 +229,34 @@ export const quizService = {
   },
 
   async getQuizByCourseId(courseId) {
+    if (!USE_MOCK) {
+      return apiRequest(`/quizzes/course/${courseId}`);
+    }
     const quizzes = readQuizzes();
     return quizzes.find((q) => q.courseId === courseId) || null;
   },
 
   async createQuiz(payload) {
+    if (!USE_MOCK) {
+      return apiRequest('/quizzes', {
+        method: 'POST',
+        body: JSON.stringify({
+          courseId: payload.courseId,
+          title: payload.title.trim(),
+          passingScore: Number(payload.passingScore || 70),
+          timeLimitMinutes: Number(payload.timeLimitMinutes || 15),
+          questions: (payload.questions || []).map(
+            ({ prompt, options, correctIndex, explanation }) => ({
+              prompt,
+              options,
+              correctIndex,
+              explanation,
+            })
+          ),
+        }),
+      });
+    }
+
     const quizzes = readQuizzes();
     const newQuiz = {
       id: `quiz-${Date.now()}`,
@@ -230,12 +279,22 @@ export const quizService = {
   },
 
   async deleteQuiz(quizId) {
+    if (!USE_MOCK) {
+      return apiRequest(`/quizzes/${quizId}`, { method: 'DELETE' });
+    }
     const quizzes = readQuizzes();
     writeQuizzes(quizzes.filter((q) => q.id !== quizId));
     return { deletedId: quizId };
   },
 
   async submitQuizAttempt(user, quiz, selectedAnswers) {
+    if (!USE_MOCK) {
+      return apiRequest(`/quizzes/${quiz.id}/submit`, {
+        method: 'POST',
+        body: JSON.stringify({ answers: selectedAnswers }),
+      });
+    }
+
     const result = calculateQuizScore(quiz, selectedAnswers);
     const attempt = {
       id: `attempt-${Date.now()}`,
@@ -254,6 +313,9 @@ export const quizService = {
   },
 
   async getAttemptById(attemptId) {
+    if (!USE_MOCK) {
+      return apiRequest(`/quizzes/attempts/${attemptId}`);
+    }
     const results = readQuizResults();
     const attempt = results.find((r) => r.id === attemptId);
     if (!attempt) throw new Error('Quiz result not found.');
@@ -261,6 +323,9 @@ export const quizService = {
   },
 
   async getStudentAttempts(studentId) {
+    if (!USE_MOCK) {
+      return apiRequest('/quizzes/attempts/my');
+    }
     const results = readQuizResults();
     return results.filter((r) => r.studentId === studentId);
   },

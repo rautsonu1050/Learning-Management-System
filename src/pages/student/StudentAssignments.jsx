@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CheckCircle2, FileText, Upload } from 'lucide-react';
 import Button from '@/components/common/Button';
+import LoadingSpinner from '@/components/common/LoadingSpinner';
 import Modal from '@/components/common/Modal';
 import SearchBar from '@/components/common/SearchBar';
 import DashboardLayout from '@/components/layout/DashboardLayout';
@@ -8,38 +9,35 @@ import PageHeader from '@/components/layout/PageHeader';
 import StudentNavbar from '@/components/layout/StudentNavbar';
 import StudentSidebar from '@/components/layout/StudentSidebar';
 import useAuth from '@/hooks/useAuth';
+import { communityService } from '@/services/communityService';
 import { STATUS_STYLES } from '@/utils/constants';
 import { formatShortDate } from '@/utils/formatDate';
 
-const ASSIGNMENTS_KEY = `${import.meta.env.VITE_STORAGE_PREFIX || 'edulearn_'}assignments`;
-
-function readAssignments() {
-  try {
-    const raw = localStorage.getItem(ASSIGNMENTS_KEY);
-    const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
-
 export default function StudentAssignments() {
   const { user } = useAuth();
-  const [assignments, setAssignments] = useState(readAssignments);
+  const [assignments, setAssignments] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
 
   const [activeAssignment, setActiveAssignment] = useState(null);
   const [artifactInput, setArtifactInput] = useState('');
 
-  const reloadAssignments = useCallback(() => {
-    setAssignments(readAssignments());
+  const loadAssignments = useCallback(async () => {
+    setIsLoading(true);
+    try {
+      const list = await communityService.getAssignments();
+      setAssignments(list);
+    } finally {
+      setIsLoading(false);
+    }
   }, []);
 
   useEffect(() => {
-    window.addEventListener('storage', reloadAssignments);
-    return () => window.removeEventListener('storage', reloadAssignments);
-  }, [reloadAssignments]);
+    loadAssignments();
+    window.addEventListener('storage', loadAssignments);
+    return () => window.removeEventListener('storage', loadAssignments);
+  }, [loadAssignments]);
 
   const studentAssignments = useMemo(() => {
     const normalized = query.trim().toLowerCase();
@@ -48,7 +46,7 @@ export default function StudentAssignments() {
     return assignments.filter((item) => {
       const isPublishedOrMine =
         item.studentName === 'Unassigned (Published Prompt)' ||
-        item.studentName.toLowerCase() === studentName ||
+        item.studentName?.toLowerCase() === studentName ||
         item.studentId === user?.id;
 
       if (!isPublishedOrMine) return false;
@@ -68,24 +66,18 @@ export default function StudentAssignments() {
     setArtifactInput(item.artifactName || '');
   };
 
-  const handleConfirmSubmit = (event) => {
+  const handleConfirmSubmit = async (event) => {
     event.preventDefault();
     if (!activeAssignment || !artifactInput.trim()) return;
 
-    const updated = assignments.map((item) => {
-      if (item.id !== activeAssignment.id) return item;
-      return {
-        ...item,
-        studentId: user?.id,
-        studentName: user?.name || 'Student',
-        artifactName: artifactInput.trim(),
-        submittedAt: new Date().toISOString(),
-        status: 'pending',
-      };
-    });
-
-    localStorage.setItem(ASSIGNMENTS_KEY, JSON.stringify(updated));
-    setAssignments(updated);
+    const updatedItem = await communityService.submitAssignment(
+      activeAssignment.id,
+      artifactInput.trim(),
+      user
+    );
+    setAssignments((prev) =>
+      prev.map((item) => (item.id === activeAssignment.id ? updatedItem : item))
+    );
     setActiveAssignment(null);
   };
 
@@ -124,7 +116,11 @@ export default function StudentAssignments() {
         </select>
       </section>
 
-      {studentAssignments.length === 0 ? (
+      {isLoading ? (
+        <div className="flex min-h-[240px] items-center justify-center">
+          <LoadingSpinner size="lg" showLabel label="Loading assignments..." />
+        </div>
+      ) : studentAssignments.length === 0 ? (
         <div className="edu-card p-10 text-center text-sm text-text-secondary">
           No assignments have been published yet.
         </div>
@@ -169,7 +165,7 @@ export default function StudentAssignments() {
                       <FileText size={12} aria-hidden="true" />
                       <span>{item.artifactName}</span>
                     </span>
-                    {item.score !== null && (
+                    {item.score !== null && item.score !== undefined && (
                       <span className="inline-flex items-center gap-1 font-semibold text-[#15803D]">
                         <CheckCircle2 size={13} aria-hidden="true" />
                         <span>Score: {item.score}/100</span>
