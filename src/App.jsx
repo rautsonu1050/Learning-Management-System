@@ -1,24 +1,20 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import DashboardLayout from '@/components/layout/DashboardLayout';
 import PageHeader from '@/components/layout/PageHeader';
-import StudentCard from '@/components/students/StudentCard';
+import StudentTable from '@/components/students/StudentTable';
 import { AuthProvider } from '@/context/AuthContext';
 import { INITIAL_STUDENTS } from '@/data/students';
 import Login from '@/pages/auth/Login';
 import Register from '@/pages/auth/Register';
 
-function StudentCardPreview() {
+function StudentTablePreview() {
   return (
     <DashboardLayout>
       <PageHeader
-        title="StudentCard Component Preview"
-        subtitle="Stage 8 Live Preview — Instructor Student Roster Cards"
+        title="StudentTable Component Preview"
+        subtitle="Stage 8 Live Preview — Responsive Enrolled Student Table"
       />
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-        {INITIAL_STUDENTS.map((student) => (
-          <StudentCard key={student.id} student={student} />
-        ))}
-      </div>
+      <StudentTable students={INITIAL_STUDENTS} />
     </DashboardLayout>
   );
 }
@@ -30,7 +26,7 @@ export default function App() {
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
-          <Route path="*" element={<StudentCardPreview />} />
+          <Route path="*" element={<StudentTablePreview />} />
         </Routes>
       </AuthProvider>
     </BrowserRouter>
