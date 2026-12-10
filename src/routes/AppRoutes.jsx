@@ -24,8 +24,11 @@ import MyProgress from '@/pages/student/MyProgress';
 import ProfileSettings from '@/pages/student/ProfileSettings';
 import Quiz from '@/pages/student/Quiz';
 import QuizResults from '@/pages/student/QuizResults';
+import StudentAssignments from '@/pages/student/StudentAssignments';
 import StudentCourseDetails from '@/pages/student/StudentCourseDetails';
 import StudentDashboard from '@/pages/student/StudentDashboard';
+import StudentMessages from '@/pages/student/StudentMessages';
+import StudentQuizzes from '@/pages/student/StudentQuizzes';
 import VideoLesson from '@/pages/student/VideoLesson';
 import ProtectedRoute, { getRoleHomePath } from '@/routes/ProtectedRoute';
 import { USER_ROLES } from '@/utils/constants';
@@ -101,8 +104,11 @@ export default function AppRoutes() {
         <Route path="/student/courses/:courseId" element={<StudentCourseDetails />} />
         <Route path="/student/courses/:courseId/learn" element={<VideoLesson />} />
         <Route path="/student/courses/:courseId/quiz" element={<Quiz />} />
+        <Route path="/student/quizzes" element={<StudentQuizzes />} />
         <Route path="/student/quizzes/:quizId" element={<Quiz />} />
         <Route path="/student/quiz-results/:attemptId" element={<QuizResults />} />
+        <Route path="/student/assignments" element={<StudentAssignments />} />
+        <Route path="/student/messages" element={<StudentMessages />} />
         <Route path="/student/my-learning" element={<MyLearning />} />
         <Route path="/student/progress" element={<MyProgress />} />
         <Route path="/student/settings" element={<ProfileSettings />} />
