@@ -1,0 +1,218 @@
+import { INITIAL_COURSES } from '@/data/courses';
+import { STORAGE_KEYS } from '@/utils/constants';
+
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
+const USE_MOCK = import.meta.env.VITE_USE_MOCK_DATA !== 'false';
+
+function createDefaultThumbnail(title = 'EduLearn Course') {
+  const safeLabel = String(title).slice(0, 28).replace(/[<>&"']/g, '');
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
+    <rect width="640" height="360" fill="#0F172A" />
+    <circle cx="550" cy="70" r="110" fill="#4F46E5" fill-opacity="0.3" />
+    <circle cx="100" cy="300" r="85" fill="#7C3AED" fill-opacity="0.22" />
+    <rect x="44" y="44" width="128" height="28" rx="14" fill="#FFFFFF" fill-opacity="0.16" />
+    <text x="64" y="63" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="13" font-weight="600">EDULEARN</text>
+    <text x="44" y="210" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="26" font-weight="700">${safeLabel}</text>
+  </svg>`;
+  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+}
+
+function readStoredCourses() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.COURSES);
+    if (!raw) {
+      localStorage.setItem(STORAGE_KEYS.COURSES, JSON.stringify(INITIAL_COURSES));
+      return [...INITIAL_COURSES];
+    }
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [...INITIAL_COURSES];
+  } catch {
+    return [...INITIAL_COURSES];
+  }
+}
+
+function writeStoredCourses(courses) {
+  localStorage.setItem(STORAGE_KEYS.COURSES, JSON.stringify(courses));
+}
+
+async function apiRequest(endpoint, options = {}) {
+  const token = localStorage.getItem(STORAGE_KEYS.AUTH_TOKEN);
+  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...options.headers,
+    },
+    ...options,
+  });
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.message || 'Course request failed.');
+  }
+  return data;
+}
+
+export const courseService = {
+  async getCourses() {
+    if (!USE_MOCK) {
+      return apiRequest('/courses');
+    }
+    return readStoredCourses();
+  },
+
+  async getCourseById(courseId) {
+    if (!USE_MOCK) {
+      return apiRequest(`/courses/${courseId}`);
+    }
+    const courses = readStoredCourses();
+    const course = courses.find((item) => item.id === courseId);
+    if (!course) {
+      throw new Error('Course not found.');
+    }
+    return course;
+  },
+
+  async createCourse(payload, instructor = null) {
+    if (!USE_MOCK) {
+      return apiRequest('/courses', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+    }
+
+    const courses = readStoredCourses();
+    const newCourse = {
+      id: `course-${Date.now()}`,
+      title: payload.title.trim(),
+      category: payload.category,
+      level: payload.level,
+      price: Number(payload.price || 0),
+      duration: payload.duration?.trim() || '4h 00m',
+      rating: 0,
+      reviewsCount: 0,
+      enrolledCount: 0,
+      completionRate: 0,
+      status: payload.status === 'published' ? 'published' : 'draft',
+      instructorId: instructor?.id || 'inst-1',
+      instructorName: instructor?.name || 'Dr. Sarah Jenkins',
+      thumbnail: payload.thumbnail?.trim() || createDefaultThumbnail(payload.title),
+      description: payload.description.trim(),
+      updatedAt: new Date().toISOString(),
+      modules: [
+        {
+          id: `mod-${Date.now()}`,
+          title: 'Module 1: Getting Started',
+          lessons: [],
+        },
+      ],
+    };
+
+    const updated = [newCourse, ...courses];
+    writeStoredCourses(updated);
+    return newCourse;
+  },
+
+  async updateCourse(courseId, updates) {
+    if (!USE_MOCK) {
+      return apiRequest(`/courses/${courseId}`, {
+        method: 'PUT',
+        body: JSON.stringify(updates),
+      });
+    }
+
+    const courses = readStoredCourses();
+    const index = courses.findIndex((item) => item.id === courseId);
+    if (index === -1) {
+      throw new Error('Course not found.');
+    }
+
+    const existing = courses[index];
+    const updatedCourse = {
+      ...existing,
+      ...updates,
+      title: updates.title ? updates.title.trim() : existing.title,
+      description: updates.description
+        ? updates.description.trim()
+        : existing.description,
+      price: updates.price !== undefined ? Number(updates.price) : existing.price,
+      thumbnail:
+        updates.thumbnail !== undefined
+          ? updates.thumbnail.trim() || createDefaultThumbnail(updates.title || existing.title)
+          : existing.thumbnail,
+      updatedAt: new Date().toISOString(),
+    };
+
+    const nextCourses = [...courses];
+    nextCourses[index] = updatedCourse;
+    writeStoredCourses(nextCourses);
+    return updatedCourse;
+  },
+
+  async deleteCourse(courseId) {
+    if (!USE_MOCK) {
+      return apiRequest(`/courses/${courseId}`, { method: 'DELETE' });
+    }
+
+    const courses = readStoredCourses();
+    const filtered = courses.filter((item) => item.id !== courseId);
+    if (filtered.length === courses.length) {
+      throw new Error('Course not found.');
+    }
+    writeStoredCourses(filtered);
+    return { deletedId: courseId };
+  },
+
+  async addModule(courseId, moduleTitle) {
+    const course = await this.getCourseById(courseId);
+    const trimmed = moduleTitle.trim();
+    if (!trimmed) {
+      throw new Error('Module title is required.');
+    }
+
+    const nextModules = [
+      ...(course.modules || []),
+      {
+        id: `mod-${Date.now()}`,
+        title: trimmed,
+        lessons: [],
+      },
+    ];
+
+    return this.updateCourse(courseId, { modules: nextModules });
+  },
+
+  async addLesson(courseId, moduleId, lessonPayload) {
+    const course = await this.getCourseById(courseId);
+    const newLesson = {
+      id: `les-${Date.now()}`,
+      title: lessonPayload.title.trim(),
+      duration: lessonPayload.duration?.trim() || '10:00',
+      videoUrl: lessonPayload.videoUrl?.trim() || '',
+      resourceName: lessonPayload.resourceName?.trim() || '',
+      summary: lessonPayload.summary?.trim() || '',
+    };
+
+    const nextModules = (course.modules || []).map((mod) =>
+      mod.id === moduleId
+        ? { ...mod, lessons: [...(mod.lessons || []), newLesson] }
+        : mod
+    );
+
+    return this.updateCourse(courseId, { modules: nextModules });
+  },
+
+  async deleteLesson(courseId, moduleId, lessonId) {
+    const course = await this.getCourseById(courseId);
+    const nextModules = (course.modules || []).map((mod) =>
+      mod.id === moduleId
+        ? {
+            ...mod,
+            lessons: (mod.lessons || []).filter((les) => les.id !== lessonId),
+          }
+        : mod
+    );
+
+    return this.updateCourse(courseId, { modules: nextModules });
+  },
+};
