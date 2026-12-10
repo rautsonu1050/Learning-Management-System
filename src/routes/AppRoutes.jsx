@@ -2,14 +2,22 @@ import { Link, Navigate, Route, Routes } from 'react-router-dom';
 import useAuth from '@/hooks/useAuth';
 import Login from '@/pages/auth/Login';
 import Register from '@/pages/auth/Register';
+import Analytics from '@/pages/instructor/Analytics';
+import Assignments from '@/pages/instructor/Assignments';
 import CourseDetails from '@/pages/instructor/CourseDetails';
 import CreateCourse from '@/pages/instructor/CreateCourse';
 import CreateQuiz from '@/pages/instructor/CreateQuiz';
 import InstructorDashboard from '@/pages/instructor/Dashboard';
 import EditCourse from '@/pages/instructor/EditCourse';
 import ManageLessons from '@/pages/instructor/ManageLessons';
+import Messages from '@/pages/instructor/Messages';
 import MyCourses from '@/pages/instructor/MyCourses';
+import Payments from '@/pages/instructor/Payments';
 import Quizzes from '@/pages/instructor/Quizzes';
+import Reviews from '@/pages/instructor/Reviews';
+import InstructorSettings from '@/pages/instructor/Settings';
+import StudentDetails from '@/pages/instructor/StudentDetails';
+import Students from '@/pages/instructor/Students';
 import BrowseCourses from '@/pages/student/BrowseCourses';
 import MyLearning from '@/pages/student/MyLearning';
 import MyProgress from '@/pages/student/MyProgress';
@@ -70,8 +78,16 @@ export default function AppRoutes() {
         <Route path="/instructor/courses/:courseId" element={<CourseDetails />} />
         <Route path="/instructor/courses/:courseId/edit" element={<EditCourse />} />
         <Route path="/instructor/courses/:courseId/lessons" element={<ManageLessons />} />
+        <Route path="/instructor/students" element={<Students />} />
+        <Route path="/instructor/students/:studentId" element={<StudentDetails />} />
         <Route path="/instructor/quizzes" element={<Quizzes />} />
         <Route path="/instructor/quizzes/create" element={<CreateQuiz />} />
+        <Route path="/instructor/assignments" element={<Assignments />} />
+        <Route path="/instructor/analytics" element={<Analytics />} />
+        <Route path="/instructor/reviews" element={<Reviews />} />
+        <Route path="/instructor/payments" element={<Payments />} />
+        <Route path="/instructor/messages" element={<Messages />} />
+        <Route path="/instructor/settings" element={<InstructorSettings />} />
         <Route
           path="/instructor/*"
           element={<Navigate to="/instructor/dashboard" replace />}
