@@ -5,6 +5,7 @@ import Button from '@/components/common/Button';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import CoursePerformance from '@/components/dashboard/CoursePerformance';
 import EnrollmentChart from '@/components/dashboard/EnrollmentChart';
+import QuickActions from '@/components/dashboard/QuickActions';
 import RecentEnrollments from '@/components/dashboard/RecentEnrollments';
 import StatsCard from '@/components/dashboard/StatsCard';
 import DashboardLayout from '@/components/layout/DashboardLayout';
@@ -40,7 +41,7 @@ function Stage4LivePreview() {
     <DashboardLayout>
       <PageHeader
         title="Welcome back, Dr. Sarah Jenkins"
-        subtitle="Stage 4 Live Preview — Stats, Charts & Recent Enrollments"
+        subtitle="Stage 4 Live Preview — Complete Instructor Dashboard Widgets"
         actions={
           <Button variant="primary" leftIcon={<Plus size={16} />}>
             Create Course
@@ -81,6 +82,8 @@ function Stage4LivePreview() {
           tone="warning"
         />
       </section>
+
+      <QuickActions />
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
         <EnrollmentChart trends={data.enrollmentTrends} />
