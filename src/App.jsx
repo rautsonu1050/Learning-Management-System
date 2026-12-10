@@ -3,6 +3,7 @@ import { AuthProvider } from '@/context/AuthContext';
 import Login from '@/pages/auth/Login';
 import Register from '@/pages/auth/Register';
 import InstructorDashboard from '@/pages/instructor/Dashboard';
+import BrowseCourses from '@/pages/student/BrowseCourses';
 import StudentDashboard from '@/pages/student/StudentDashboard';
 
 export default function App() {
@@ -14,7 +15,8 @@ export default function App() {
           <Route path="/register" element={<Register />} />
           <Route path="/instructor/dashboard" element={<InstructorDashboard />} />
           <Route path="/student/dashboard" element={<StudentDashboard />} />
-          <Route path="*" element={<Navigate to="/student/dashboard" replace />} />
+          <Route path="/student/courses" element={<BrowseCourses />} />
+          <Route path="*" element={<Navigate to="/student/courses" replace />} />
         </Routes>
       </AuthProvider>
     </BrowserRouter>
