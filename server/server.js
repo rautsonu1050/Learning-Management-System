@@ -18,26 +18,53 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+const allowedOrigins = new Set(
+  [
+    'http://localhost:5173',
+    ...(process.env.CLIENT_URL || '').split(',').map((s) => s.trim()),
+  ].filter(Boolean)
+);
+
 app.use(
   cors({
-    origin: process.env.CLIENT_URL || 'http://localhost:5173',
+    origin(origin, callback) {
+      if (
+        !origin ||
+        allowedOrigins.has(origin) ||
+        /^https:\/\/edulearn-.*\.vercel\.app$/.test(origin)
+      ) {
+        return callback(null, true);
+      }
+      return callback(new Error(`CORS blocked for origin: ${origin}`));
+    },
     credentials: true,
   })
 );
 app.use(express.json({ limit: '10mb' }));
 
-app.get('/api/health', (_req, res) => {
+const healthHandler = (_req, res) => {
   res.json({ status: 'ok', service: 'EduLearn LMS API' });
-});
+};
 
-app.use('/api/auth', authRoutes);
-app.use('/api/courses', courseRoutes);
-app.use('/api/enrollments', enrollmentRoutes);
-app.use('/api/quizzes', quizRoutes);
-app.use('/api/assignments', assignmentRoutes);
-app.use('/api/messages', messageRoutes);
-app.use('/api/notifications', notificationRoutes);
-app.use('/api/analytics', analyticsRoutes);
+app.get('/', healthHandler);
+app.get('/api/health', healthHandler);
+app.get('/health', healthHandler);
+
+const routeMounts = [
+  ['/auth', authRoutes],
+  ['/courses', courseRoutes],
+  ['/enrollments', enrollmentRoutes],
+  ['/quizzes', quizRoutes],
+  ['/assignments', assignmentRoutes],
+  ['/messages', messageRoutes],
+  ['/notifications', notificationRoutes],
+  ['/analytics', analyticsRoutes],
+];
+
+routeMounts.forEach(([path, router]) => {
+  app.use(`/api${path}`, router);
+  app.use(path, router);
+});
 
 app.use(notFound);
 app.use(errorHandler);
