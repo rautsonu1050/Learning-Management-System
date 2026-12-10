@@ -1,4 +1,5 @@
-import { STORAGE_KEYS } from '@/utils/constants';
+import { notificationService } from '@/services/notificationService';
+import { STORAGE_KEYS, USER_ROLES } from '@/utils/constants';
 
 const QUIZZES_STORAGE_KEY = `${import.meta.env.VITE_STORAGE_PREFIX || 'edulearn_'}quizzes`;
 
@@ -218,6 +219,13 @@ export const quizService = {
       questions: payload.questions || [],
     };
     writeQuizzes([newQuiz, ...quizzes]);
+
+    notificationService.push({
+      targetRole: USER_ROLES.STUDENT,
+      title: `New quiz published: ${newQuiz.title}`,
+      link: '/student/quizzes',
+    });
+
     return newQuiz;
   },
 
