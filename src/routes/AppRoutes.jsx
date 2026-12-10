@@ -4,7 +4,12 @@ import Button from '@/components/common/Button';
 import useAuth from '@/hooks/useAuth';
 import Login from '@/pages/auth/Login';
 import Register from '@/pages/auth/Register';
+import CourseDetails from '@/pages/instructor/CourseDetails';
+import CreateCourse from '@/pages/instructor/CreateCourse';
 import InstructorDashboard from '@/pages/instructor/Dashboard';
+import EditCourse from '@/pages/instructor/EditCourse';
+import ManageLessons from '@/pages/instructor/ManageLessons';
+import MyCourses from '@/pages/instructor/MyCourses';
 import ProtectedRoute, { getRoleHomePath } from '@/routes/ProtectedRoute';
 import { USER_ROLES } from '@/utils/constants';
 
@@ -92,6 +97,11 @@ export default function AppRoutes() {
       {/* Instructor Protected Routes */}
       <Route element={<ProtectedRoute allowedRoles={[USER_ROLES.INSTRUCTOR]} />}>
         <Route path="/instructor/dashboard" element={<InstructorDashboard />} />
+        <Route path="/instructor/courses" element={<MyCourses />} />
+        <Route path="/instructor/courses/create" element={<CreateCourse />} />
+        <Route path="/instructor/courses/:courseId" element={<CourseDetails />} />
+        <Route path="/instructor/courses/:courseId/edit" element={<EditCourse />} />
+        <Route path="/instructor/courses/:courseId/lessons" element={<ManageLessons />} />
         <Route
           path="/instructor/*"
           element={<Navigate to="/instructor/dashboard" replace />}
