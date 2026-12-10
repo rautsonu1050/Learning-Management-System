@@ -3,9 +3,12 @@ import { NavLink } from 'react-router-dom';
 import {
   Award,
   BookOpen,
+  ClipboardCheck,
   Compass,
+  FileText,
   LayoutDashboard,
   LogOut,
+  MessageSquare,
   Settings,
   X,
 } from 'lucide-react';
@@ -18,7 +21,15 @@ const STUDENT_NAV_GROUPS = [
       { to: '/student/dashboard', label: 'Dashboard', icon: LayoutDashboard },
       { to: '/student/courses', label: 'Browse Courses', icon: Compass, end: true },
       { to: '/student/my-learning', label: 'My Learning', icon: BookOpen },
+      { to: '/student/quizzes', label: 'Quizzes', icon: ClipboardCheck },
+      { to: '/student/assignments', label: 'Assignments', icon: FileText },
       { to: '/student/progress', label: 'My Progress', icon: Award },
+    ],
+  },
+  {
+    label: 'Communication',
+    items: [
+      { to: '/student/messages', label: 'Messages', icon: MessageSquare },
     ],
   },
   {
