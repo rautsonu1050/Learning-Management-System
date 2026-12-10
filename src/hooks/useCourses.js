@@ -1,0 +1,93 @@
+import { useCallback, useEffect, useState } from 'react';
+import { courseService } from '@/services/courseService';
+
+export function filterAndSortCourses(
+  courses = [],
+  { query = '', category = 'all', level = 'all', status = 'all', sortBy = 'newest' } = {}
+) {
+  const normalizedQuery = query.trim().toLowerCase();
+
+  const filtered = courses.filter((course) => {
+    const matchesQuery =
+      !normalizedQuery ||
+      course.title?.toLowerCase().includes(normalizedQuery) ||
+      course.description?.toLowerCase().includes(normalizedQuery) ||
+      course.category?.toLowerCase().includes(normalizedQuery);
+
+    const matchesCategory = category === 'all' || course.category === category;
+    const matchesLevel = level === 'all' || course.level === level;
+    const matchesStatus = status === 'all' || course.status === status;
+
+    return matchesQuery && matchesCategory && matchesLevel && matchesStatus;
+  });
+
+  return [...filtered].sort((a, b) => {
+    switch (sortBy) {
+      case 'popular':
+        return Number(b.enrolledCount || 0) - Number(a.enrolledCount || 0);
+      case 'rating':
+        return Number(b.rating || 0) - Number(a.rating || 0);
+      case 'price-low':
+        return Number(a.price || 0) - Number(b.price || 0);
+      case 'price-high':
+        return Number(b.price || 0) - Number(a.price || 0);
+      case 'title':
+        return (a.title || '').localeCompare(b.title || '');
+      case 'newest':
+      default:
+        return new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0);
+    }
+  });
+}
+
+export function useCourses() {
+  const [courses, setCourses] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  const fetchCourses = useCallback(async () => {
+    setIsLoading(true);
+    setError('');
+    try {
+      const data = await courseService.getCourses();
+      setCourses(data);
+    } catch (err) {
+      setError(err.message || 'Unable to load courses.');
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchCourses();
+  }, [fetchCourses]);
+
+  const createCourse = useCallback(async (payload, instructor) => {
+    const created = await courseService.createCourse(payload, instructor);
+    setCourses((prev) => [created, ...prev]);
+    return created;
+  }, []);
+
+  const updateCourse = useCallback(async (courseId, updates) => {
+    const updated = await courseService.updateCourse(courseId, updates);
+    setCourses((prev) => prev.map((item) => (item.id === courseId ? updated : item)));
+    return updated;
+  }, []);
+
+  const deleteCourse = useCallback(async (courseId) => {
+    await courseService.deleteCourse(courseId);
+    setCourses((prev) => prev.filter((item) => item.id !== courseId));
+  }, []);
+
+  return {
+    courses,
+    isLoading,
+    error,
+    refreshCourses: fetchCourses,
+    createCourse,
+    updateCourse,
+    deleteCourse,
+  };
+}
+
+export default useCourses;
