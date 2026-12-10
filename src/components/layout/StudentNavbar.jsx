@@ -1,31 +1,21 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Bell, ChevronDown, LogOut, Menu, Settings } from 'lucide-react';
 import SearchBar from '@/components/common/SearchBar';
 import useAuth from '@/hooks/useAuth';
-
-const INITIAL_STUDENT_NOTIFICATIONS = [
-  {
-    id: 's-notif-1',
-    title: 'New quiz unlocked in React 19 Architecture',
-    time: '20m ago',
-    unread: true,
-  },
-  {
-    id: 's-notif-2',
-    title: 'You reached 75% progress in Tailwind Design Systems',
-    time: '2h ago',
-    unread: true,
-  },
-];
+import { NOTIF_EVENT, notificationService } from '@/services/notificationService';
+import { USER_ROLES } from '@/utils/constants';
+import { formatRelativeTime } from '@/utils/formatDate';
 
 function getInitials(name = '') {
-  return name
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0].toUpperCase())
-    .join('') || 'ST';
+  return (
+    name
+      .split(' ')
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0].toUpperCase())
+      .join('') || 'ST'
+  );
 }
 
 export default function StudentNavbar({ onOpenSidebar }) {
@@ -33,7 +23,9 @@ export default function StudentNavbar({ onOpenSidebar }) {
   const navigate = useNavigate();
 
   const [searchValue, setSearchValue] = useState('');
-  const [notifications, setNotifications] = useState(INITIAL_STUDENT_NOTIFICATIONS);
+  const [notifications, setNotifications] = useState(() =>
+    notificationService.getForRole(USER_ROLES.STUDENT)
+  );
   const [isNotifOpen, setIsNotifOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
 
@@ -41,6 +33,19 @@ export default function StudentNavbar({ onOpenSidebar }) {
   const profileRef = useRef(null);
 
   const unreadCount = notifications.filter((item) => item.unread).length;
+
+  const refreshNotifications = useCallback(() => {
+    setNotifications(notificationService.getForRole(USER_ROLES.STUDENT));
+  }, []);
+
+  useEffect(() => {
+    window.addEventListener(NOTIF_EVENT, refreshNotifications);
+    window.addEventListener('storage', refreshNotifications);
+    return () => {
+      window.removeEventListener(NOTIF_EVENT, refreshNotifications);
+      window.removeEventListener('storage', refreshNotifications);
+    };
+  }, [refreshNotifications]);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -78,7 +83,7 @@ export default function StudentNavbar({ onOpenSidebar }) {
   };
 
   const handleMarkAllRead = () => {
-    setNotifications((prev) => prev.map((item) => ({ ...item, unread: false })));
+    setNotifications(notificationService.markAllRead(USER_ROLES.STUDENT));
   };
 
   return (
@@ -104,7 +109,7 @@ export default function StudentNavbar({ onOpenSidebar }) {
       </div>
 
       <div className="flex items-center gap-2 sm:gap-3">
-        {/* Notifications */}
+        {/* Live Notifications */}
         <div className="relative" ref={notifRef}>
           <button
             type="button"
@@ -141,20 +146,34 @@ export default function StudentNavbar({ onOpenSidebar }) {
                 )}
               </div>
 
-              <ul className="space-y-1.5">
-                {notifications.map((item) => (
-                  <li
-                    key={item.id}
-                    className={[
-                      'rounded-[10px] px-3 py-2 text-xs transition-colors',
-                      item.unread ? 'bg-[#F5F3FF]/80' : 'bg-background/60',
-                    ].join(' ')}
-                  >
-                    <p className="font-medium text-heading">{item.title}</p>
-                    <p className="mt-0.5 text-[11px] text-text-secondary">{item.time}</p>
-                  </li>
-                ))}
-              </ul>
+              {notifications.length === 0 ? (
+                <p className="py-4 text-center text-xs text-text-secondary">
+                  No notifications yet.
+                </p>
+              ) : (
+                <ul className="max-h-72 space-y-1.5 overflow-y-auto">
+                  {notifications.map((item) => (
+                    <li key={item.id}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsNotifOpen(false);
+                          if (item.link) navigate(item.link);
+                        }}
+                        className={[
+                          'w-full rounded-[10px] px-3 py-2 text-left text-xs transition-colors hover:bg-[#EEF2FF]',
+                          item.unread ? 'bg-[#F5F3FF]/80' : 'bg-background/60',
+                        ].join(' ')}
+                      >
+                        <p className="font-medium text-heading">{item.title}</p>
+                        <p className="mt-0.5 text-[11px] text-text-secondary">
+                          {formatRelativeTime(item.createdAt)}
+                        </p>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           )}
         </div>
