@@ -4,6 +4,7 @@ import Login from '@/pages/auth/Login';
 import Register from '@/pages/auth/Register';
 import InstructorDashboard from '@/pages/instructor/Dashboard';
 import BrowseCourses from '@/pages/student/BrowseCourses';
+import Quiz from '@/pages/student/Quiz';
 import StudentCourseDetails from '@/pages/student/StudentCourseDetails';
 import StudentDashboard from '@/pages/student/StudentDashboard';
 import VideoLesson from '@/pages/student/VideoLesson';
@@ -20,9 +21,11 @@ export default function App() {
           <Route path="/student/courses" element={<BrowseCourses />} />
           <Route path="/student/courses/:courseId" element={<StudentCourseDetails />} />
           <Route path="/student/courses/:courseId/learn" element={<VideoLesson />} />
+          <Route path="/student/courses/:courseId/quiz" element={<Quiz />} />
+          <Route path="/student/quizzes/:quizId" element={<Quiz />} />
           <Route
             path="*"
-            element={<Navigate to="/student/courses/course-react-19/learn" replace />}
+            element={<Navigate to="/student/courses/course-react-19/quiz" replace />}
           />
         </Routes>
       </AuthProvider>
