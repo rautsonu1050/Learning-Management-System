@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowLeft,
+  CheckCircle2,
   FileText,
   FolderPlus,
   PlayCircle,
@@ -24,6 +25,7 @@ export default function ManageLessons() {
   const [newModuleTitle, setNewModuleTitle] = useState('');
   const [moduleError, setModuleError] = useState('');
   const [isAddingModule, setIsAddingModule] = useState(false);
+  const [isTogglingStatus, setIsTogglingStatus] = useState(false);
 
   const loadCourse = useCallback(async () => {
     setIsLoading(true);
@@ -41,6 +43,18 @@ export default function ManageLessons() {
   useEffect(() => {
     loadCourse();
   }, [loadCourse]);
+
+  const handleTogglePublish = async () => {
+    if (!course) return;
+    setIsTogglingStatus(true);
+    try {
+      const nextStatus = course.status === 'published' ? 'draft' : 'published';
+      const updated = await courseService.updateCourse(courseId, { status: nextStatus });
+      setCourse(updated);
+    } finally {
+      setIsTogglingStatus(false);
+    }
+  };
 
   const handleAddModule = async (event) => {
     event.preventDefault();
@@ -73,11 +87,17 @@ export default function ManageLessons() {
     setCourse(updatedCourse);
   };
 
+  const isPublished = course?.status === 'published';
+
   return (
     <DashboardLayout>
       <PageHeader
         title={course ? `Curriculum: ${course.title}` : 'Manage Lessons'}
-        subtitle="Organize modules, upload lesson videos, and attach learning resources."
+        subtitle={
+          course
+            ? `Status: ${isPublished ? 'Published (visible to students)' : 'Draft (hidden from students)'}`
+            : 'Organize modules, upload lesson videos, and attach learning resources.'
+        }
         breadcrumbs={[
           { label: 'Dashboard', to: '/instructor/dashboard' },
           { label: 'My Courses', to: '/instructor/courses' },
@@ -85,11 +105,23 @@ export default function ManageLessons() {
           { label: 'Lessons' },
         ]}
         actions={
-          <Link to={`/instructor/courses/${courseId}`}>
-            <Button variant="outline" leftIcon={<ArrowLeft size={15} />}>
-              Back to Course
-            </Button>
-          </Link>
+          <>
+            {course && (
+              <Button
+                variant={isPublished ? 'outline' : 'primary'}
+                isLoading={isTogglingStatus}
+                leftIcon={<CheckCircle2 size={15} />}
+                onClick={handleTogglePublish}
+              >
+                {isPublished ? 'Published (Unpublish)' : 'Publish Course'}
+              </Button>
+            )}
+            <Link to={`/instructor/courses/${courseId}`}>
+              <Button variant="outline" leftIcon={<ArrowLeft size={15} />}>
+                Back to Course
+              </Button>
+            </Link>
+          </>
         }
       />
 
@@ -107,9 +139,7 @@ export default function ManageLessons() {
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
-          {/* Left: Module & Lesson Builders */}
           <div className="space-y-6 xl:col-span-5">
-            {/* Add Module Card */}
             <section className="edu-card space-y-3 p-5">
               <h2 className="text-base font-semibold text-heading">Add New Module</h2>
               <form onSubmit={handleAddModule} className="space-y-3">
@@ -141,7 +171,6 @@ export default function ManageLessons() {
               </form>
             </section>
 
-            {/* Add Lesson Card */}
             <section className="edu-card space-y-4 p-5">
               <h2 className="text-base font-semibold text-heading">Add Lesson</h2>
               {course.modules && course.modules.length > 0 ? (
@@ -154,7 +183,6 @@ export default function ManageLessons() {
             </section>
           </div>
 
-          {/* Right: Live Curriculum List */}
           <section className="edu-card space-y-4 p-6 xl:col-span-7">
             <div className="border-b border-border pb-3">
               <h2 className="text-base font-semibold text-heading">Course Modules</h2>
