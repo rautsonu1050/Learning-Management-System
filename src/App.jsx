@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowRight, Plus, Sparkles, Trash2 } from 'lucide-react';
 import Button from '@/components/common/Button';
+import LoadingSpinner from '@/components/common/LoadingSpinner';
 import Modal from '@/components/common/Modal';
 import Pagination from '@/components/common/Pagination';
 import SearchBar from '@/components/common/SearchBar';
@@ -25,6 +26,7 @@ const DEMO_PAGE_SIZE = 4;
 
 export default function App() {
   const [isLoadingDemo, setIsLoadingDemo] = useState(false);
+  const [isFullScreenLoading, setIsFullScreenLoading] = useState(false);
   const [lastAction, setLastAction] = useState('Click any button below to test interactions.');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -55,8 +57,19 @@ export default function App() {
     }, 1200);
   };
 
+  const handleFullScreenSpinnerTest = () => {
+    setIsFullScreenLoading(true);
+    setTimeout(() => {
+      setIsFullScreenLoading(false);
+    }, 1200);
+  };
+
   return (
     <main className="min-h-screen bg-background px-4 py-8 sm:px-6 lg:px-8">
+      {isFullScreenLoading && (
+        <LoadingSpinner fullScreen size="lg" showLabel label="Loading EduLearn workspace..." />
+      )}
+
       <div className="mx-auto max-w-4xl space-y-6">
         <header className="edu-card flex flex-wrap items-center justify-between gap-4 p-6">
           <div className="flex items-center gap-3">
@@ -64,14 +77,14 @@ export default function App() {
             <div>
               <h1 className="text-xl font-bold text-heading">EduLearn UI Component Lab</h1>
               <p className="text-sm text-text-secondary">
-                Stage 2 Preview — Typography, Color Tokens &amp; Reusable Components
+                Stage 2 Complete — Global CSS, Tokens &amp; Reusable Common Components
               </p>
             </div>
           </div>
 
           <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1 text-xs font-medium text-text-secondary">
             <Sparkles size={14} color={COLORS.secondary} aria-hidden="true" />
-            <span>Live Preview</span>
+            <span>Stage 2 Verified</span>
           </span>
         </header>
 
@@ -236,6 +249,25 @@ export default function App() {
             pageSize={DEMO_PAGE_SIZE}
             onPageChange={setCurrentPage}
           />
+        </section>
+
+        {/* 5. LoadingSpinner Component Showcase */}
+        <section className="edu-card space-y-4 p-6">
+          <div className="border-b border-border pb-3">
+            <h2 className="text-base font-semibold text-heading">5. LoadingSpinner Component</h2>
+            <p className="text-sm text-text-secondary">
+              Inline sizes and full-screen overlay mode with screen-reader support.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-8">
+            <LoadingSpinner size="sm" showLabel label="Small" />
+            <LoadingSpinner size="md" showLabel label="Medium" />
+            <LoadingSpinner size="lg" showLabel label="Large" />
+            <Button variant="outline" onClick={handleFullScreenSpinnerTest}>
+              Preview Full-Screen Loader (1.2s)
+            </Button>
+          </div>
         </section>
       </div>
     </main>
