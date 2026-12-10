@@ -1,12 +1,99 @@
-import { BrowserRouter } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BookOpen, GraduationCap, Plus, Star, Users } from 'lucide-react';
+import Button from '@/components/common/Button';
+import LoadingSpinner from '@/components/common/LoadingSpinner';
+import EnrollmentChart from '@/components/dashboard/EnrollmentChart';
+import StatsCard from '@/components/dashboard/StatsCard';
+import DashboardLayout from '@/components/layout/DashboardLayout';
+import PageHeader from '@/components/layout/PageHeader';
 import { AuthProvider } from '@/context/AuthContext';
-import AppRoutes from '@/routes/AppRoutes';
+import Login from '@/pages/auth/Login';
+import Register from '@/pages/auth/Register';
+import { analyticsService } from '@/services/analyticsService';
+import { formatNumber } from '@/utils/formatDate';
+
+function Stage4LivePreview() {
+  const [data, setData] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    analyticsService.getInstructorDashboardData().then((result) => {
+      setData(result);
+      setIsLoading(false);
+    });
+  }, []);
+
+  if (isLoading || !data) {
+    return (
+      <DashboardLayout>
+        <div className="flex min-h-[320px] items-center justify-center">
+          <LoadingSpinner size="lg" showLabel label="Loading dashboard preview..." />
+        </div>
+      </DashboardLayout>
+    );
+  }
+
+  return (
+    <DashboardLayout>
+      <PageHeader
+        title="Welcome back, Dr. Sarah Jenkins"
+        subtitle="Stage 4 Live Preview — Layout, Stats Cards & Enrollment Chart"
+        actions={
+          <Button variant="primary" leftIcon={<Plus size={16} />}>
+            Create Course
+          </Button>
+        }
+      />
+
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatsCard
+          title="Total Courses"
+          value={formatNumber(data.stats.totalCourses)}
+          trend={data.stats.growth.coursesDelta}
+          subtitle={`${data.stats.publishedCourses} published`}
+          icon={BookOpen}
+          tone="primary"
+        />
+        <StatsCard
+          title="Total Students"
+          value={formatNumber(data.stats.totalStudents)}
+          trend={data.stats.growth.studentsDelta}
+          subtitle="vs last month"
+          icon={Users}
+          tone="info"
+        />
+        <StatsCard
+          title="Total Enrollments"
+          value={formatNumber(data.stats.totalEnrollments)}
+          trend={data.stats.growth.enrollmentsDelta}
+          subtitle="across all courses"
+          icon={GraduationCap}
+          tone="secondary"
+        />
+        <StatsCard
+          title="Average Rating"
+          value={`${data.stats.averageRating} / 5.0`}
+          trend={data.stats.growth.ratingDelta}
+          icon={Star}
+          tone="warning"
+        />
+      </section>
+
+      <EnrollmentChart trends={data.enrollmentTrends} />
+    </DashboardLayout>
+  );
+}
 
 export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <AppRoutes />
+        <Routes>
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="*" element={<Stage4LivePreview />} />
+        </Routes>
       </AuthProvider>
     </BrowserRouter>
   );
