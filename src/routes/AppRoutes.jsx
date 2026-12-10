@@ -4,16 +4,21 @@ import Login from '@/pages/auth/Login';
 import Register from '@/pages/auth/Register';
 import CourseDetails from '@/pages/instructor/CourseDetails';
 import CreateCourse from '@/pages/instructor/CreateCourse';
+import CreateQuiz from '@/pages/instructor/CreateQuiz';
 import InstructorDashboard from '@/pages/instructor/Dashboard';
 import EditCourse from '@/pages/instructor/EditCourse';
 import ManageLessons from '@/pages/instructor/ManageLessons';
 import MyCourses from '@/pages/instructor/MyCourses';
+import Quizzes from '@/pages/instructor/Quizzes';
 import BrowseCourses from '@/pages/student/BrowseCourses';
 import MyLearning from '@/pages/student/MyLearning';
 import MyProgress from '@/pages/student/MyProgress';
 import ProfileSettings from '@/pages/student/ProfileSettings';
+import Quiz from '@/pages/student/Quiz';
+import QuizResults from '@/pages/student/QuizResults';
 import StudentCourseDetails from '@/pages/student/StudentCourseDetails';
 import StudentDashboard from '@/pages/student/StudentDashboard';
+import VideoLesson from '@/pages/student/VideoLesson';
 import ProtectedRoute, { getRoleHomePath } from '@/routes/ProtectedRoute';
 import { USER_ROLES } from '@/utils/constants';
 
@@ -65,6 +70,8 @@ export default function AppRoutes() {
         <Route path="/instructor/courses/:courseId" element={<CourseDetails />} />
         <Route path="/instructor/courses/:courseId/edit" element={<EditCourse />} />
         <Route path="/instructor/courses/:courseId/lessons" element={<ManageLessons />} />
+        <Route path="/instructor/quizzes" element={<Quizzes />} />
+        <Route path="/instructor/quizzes/create" element={<CreateQuiz />} />
         <Route
           path="/instructor/*"
           element={<Navigate to="/instructor/dashboard" replace />}
@@ -76,6 +83,10 @@ export default function AppRoutes() {
         <Route path="/student/dashboard" element={<StudentDashboard />} />
         <Route path="/student/courses" element={<BrowseCourses />} />
         <Route path="/student/courses/:courseId" element={<StudentCourseDetails />} />
+        <Route path="/student/courses/:courseId/learn" element={<VideoLesson />} />
+        <Route path="/student/courses/:courseId/quiz" element={<Quiz />} />
+        <Route path="/student/quizzes/:quizId" element={<Quiz />} />
+        <Route path="/student/quiz-results/:attemptId" element={<QuizResults />} />
         <Route path="/student/my-learning" element={<MyLearning />} />
         <Route path="/student/progress" element={<MyProgress />} />
         <Route path="/student/settings" element={<ProfileSettings />} />
