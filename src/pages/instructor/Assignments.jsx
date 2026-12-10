@@ -1,11 +1,12 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CheckCircle2, FileText, Plus } from 'lucide-react';
 import Button from '@/components/common/Button';
 import Modal from '@/components/common/Modal';
 import SearchBar from '@/components/common/SearchBar';
 import DashboardLayout from '@/components/layout/DashboardLayout';
 import PageHeader from '@/components/layout/PageHeader';
-import { STATUS_STYLES } from '@/utils/constants';
+import { notificationService } from '@/services/notificationService';
+import { STATUS_STYLES, USER_ROLES } from '@/utils/constants';
 import { formatShortDate } from '@/utils/formatDate';
 
 const STORAGE_KEY = `${import.meta.env.VITE_STORAGE_PREFIX || 'edulearn_'}assignments`;
@@ -73,9 +74,19 @@ export default function Assignments() {
   const [newTitle, setNewTitle] = useState('');
   const [newCourse, setNewCourse] = useState('React 19 & Modern Frontend Architecture');
 
+  const reloadAssignments = useCallback(() => {
+    setAssignments(readAssignments());
+  }, []);
+
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(assignments));
-  }, [assignments]);
+    window.addEventListener('storage', reloadAssignments);
+    return () => window.removeEventListener('storage', reloadAssignments);
+  }, [reloadAssignments]);
+
+  const saveAssignments = (nextList) => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(nextList));
+    setAssignments(nextList);
+  };
 
   const filtered = useMemo(() => {
     const normalized = query.trim().toLowerCase();
@@ -99,18 +110,24 @@ export default function Assignments() {
   const handleSaveGrade = () => {
     if (!gradingItem) return;
     const numericScore = Math.min(100, Math.max(0, Number(scoreInput) || 0));
-    setAssignments((prev) =>
-      prev.map((item) =>
-        item.id === gradingItem.id
-          ? {
-              ...item,
-              status: 'approved',
-              score: numericScore,
-              feedback: feedbackInput.trim(),
-            }
-          : item
-      )
+    const nextList = assignments.map((item) =>
+      item.id === gradingItem.id
+        ? {
+            ...item,
+            status: 'approved',
+            score: numericScore,
+            feedback: feedbackInput.trim(),
+          }
+        : item
     );
+    saveAssignments(nextList);
+
+    notificationService.push({
+      targetRole: USER_ROLES.STUDENT,
+      title: `Assignment graded (${numericScore}/100): ${gradingItem.title}`,
+      link: '/student/assignments',
+    });
+
     setGradingItem(null);
   };
 
@@ -128,7 +145,14 @@ export default function Assignments() {
       feedback: '',
       artifactName: 'assignment-brief.pdf',
     };
-    setAssignments((prev) => [created, ...prev]);
+    saveAssignments([created, ...assignments]);
+
+    notificationService.push({
+      targetRole: USER_ROLES.STUDENT,
+      title: `New assignment posted: ${created.title}`,
+      link: '/student/assignments',
+    });
+
     setNewTitle('');
     setIsCreateOpen(false);
   };
