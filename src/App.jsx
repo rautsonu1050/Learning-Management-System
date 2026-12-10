@@ -3,7 +3,7 @@ import { AuthProvider } from '@/context/AuthContext';
 import Login from '@/pages/auth/Login';
 import Register from '@/pages/auth/Register';
 import InstructorDashboard from '@/pages/instructor/Dashboard';
-import Payments from '@/pages/instructor/Payments';
+import Messages from '@/pages/instructor/Messages';
 
 export default function App() {
   return (
@@ -13,8 +13,8 @@ export default function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/instructor/dashboard" element={<InstructorDashboard />} />
-          <Route path="/instructor/payments" element={<Payments />} />
-          <Route path="*" element={<Navigate to="/instructor/payments" replace />} />
+          <Route path="/instructor/messages" element={<Messages />} />
+          <Route path="*" element={<Navigate to="/instructor/messages" replace />} />
         </Routes>
       </AuthProvider>
     </BrowserRouter>
