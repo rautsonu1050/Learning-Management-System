@@ -1,29 +1,9 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
-import DashboardLayout from '@/components/layout/DashboardLayout';
-import PageHeader from '@/components/layout/PageHeader';
-import StudentNavbar from '@/components/layout/StudentNavbar';
-import StudentSidebar from '@/components/layout/StudentSidebar';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from '@/context/AuthContext';
 import Login from '@/pages/auth/Login';
 import Register from '@/pages/auth/Register';
-
-function StudentShellPreview() {
-  return (
-    <DashboardLayout
-      SidebarComponent={StudentSidebar}
-      NavbarComponent={StudentNavbar}
-    >
-      <PageHeader
-        title="Student Portal Header & Sidebar"
-        subtitle="Stage 6 Live Preview — StudentNavbar + StudentSidebar inside DashboardLayout"
-      />
-      <div className="edu-card p-6 text-sm text-text-secondary">
-        Both StudentSidebar and StudentNavbar are ready. Next, we will build StudentDashboard,
-        BrowseCourses, StudentCourseDetails, MyLearning, MyProgress, and ProfileSettings.
-      </div>
-    </DashboardLayout>
-  );
-}
+import InstructorDashboard from '@/pages/instructor/Dashboard';
+import StudentDashboard from '@/pages/student/StudentDashboard';
 
 export default function App() {
   return (
@@ -32,7 +12,9 @@ export default function App() {
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
-          <Route path="*" element={<StudentShellPreview />} />
+          <Route path="/instructor/dashboard" element={<InstructorDashboard />} />
+          <Route path="/student/dashboard" element={<StudentDashboard />} />
+          <Route path="*" element={<Navigate to="/student/dashboard" replace />} />
         </Routes>
       </AuthProvider>
     </BrowserRouter>
