@@ -16,7 +16,6 @@ import {
 } from 'lucide-react';
 import AuthInput from '@/components/auth/AuthInput';
 import AuthLayout from '@/components/auth/AuthLayout';
-import RoleSelector from '@/components/auth/RoleSelector';
 import useAuth from '@/hooks/useAuth';
 import { getRoleHomePath } from '@/routes/ProtectedRoute';
 import { USER_ROLES } from '@/utils/constants';
@@ -31,7 +30,6 @@ export default function Register() {
   const { register: registerUser, isAuthenticated, user } = useAuth();
   const navigate = useNavigate();
 
-  const [selectedRole, setSelectedRole] = useState(USER_ROLES.STUDENT);
   const [authError, setAuthError] = useState('');
 
   const {
@@ -63,7 +61,7 @@ export default function Register() {
         name,
         email,
         password,
-        role: selectedRole,
+        role: USER_ROLES.STUDENT,
       });
       navigate(getRoleHomePath(createdUser.role), { replace: true });
     } catch (error) {
@@ -94,8 +92,6 @@ export default function Register() {
       )}
 
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
-        <RoleSelector value={selectedRole} onChange={setSelectedRole} />
-
         <AuthInput
           label="Full Name"
           type="text"
