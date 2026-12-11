@@ -73,13 +73,13 @@ export default function StudentSidebar({ isOpen = false, onClose }) {
       <aside
         aria-label="Student sidebar navigation"
         className={[
-          'fixed inset-y-0 left-0 z-50 flex w-[250px] flex-col bg-sidebar text-white transition-transform duration-200 motion-reduce:transition-none',
-          'lg:static lg:z-auto lg:translate-x-0 lg:shrink-0',
+          'fixed inset-y-0 left-0 z-50 flex h-screen w-[250px] flex-col bg-sidebar text-white transition-transform duration-200 motion-reduce:transition-none',
+          'lg:z-40 lg:translate-x-0',
           isOpen ? 'translate-x-0' : '-translate-x-full',
         ].join(' ')}
       >
         {/* Brand Header (72px) */}
-        <div className="flex h-[72px] items-center justify-between border-b border-white/10 px-5">
+        <div className="flex h-[72px] shrink-0 items-center justify-between border-b border-white/10 px-5">
           <NavLink
             to="/student/dashboard"
             onClick={handleLinkClick}
@@ -144,7 +144,7 @@ export default function StudentSidebar({ isOpen = false, onClose }) {
         </nav>
 
         {/* Footer Sign Out */}
-        <div className="border-t border-white/10 p-3">
+        <div className="shrink-0 border-t border-white/10 p-3">
           <button
             type="button"
             onClick={logout}
