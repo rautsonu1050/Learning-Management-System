@@ -12,6 +12,7 @@ import enrollmentRoutes from './routes/enrollmentRoutes.js';
 import messageRoutes from './routes/messageRoutes.js';
 import notificationRoutes from './routes/notificationRoutes.js';
 import quizRoutes from './routes/quizRoutes.js';
+import { seedCoursesIfEmpty } from './seedCourses.js';
 
 dotenv.config();
 
@@ -99,6 +100,7 @@ async function startServer() {
   try {
     await connectDB();
     await seedDemoUsersIfEmpty();
+    await seedCoursesIfEmpty();
     app.listen(PORT, () => {
       console.log(`EduLearn API running on http://localhost:${PORT}`);
     });

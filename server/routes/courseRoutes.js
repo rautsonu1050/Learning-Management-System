@@ -78,6 +78,12 @@ router.put('/:id', protect, authorizeRoles('instructor'), async (req, res, next)
         title: `New course published: ${course.title}`,
         link: `/student/courses/${course.id}`,
       });
+    } else if (course.status === 'published') {
+      await Notification.create({
+        targetRole: 'student',
+        title: `Course updated: ${course.title}`,
+        link: `/student/courses/${course.id}`,
+      });
     }
 
     return res.json(course.toJSON());
@@ -113,6 +119,15 @@ router.post(
 
       course.modules.push({ title: req.body.title, lessons: [] });
       await course.save();
+
+      if (course.status === 'published') {
+        await Notification.create({
+          targetRole: 'student',
+          title: `New module added to ${course.title}: ${req.body.title}`,
+          link: `/student/courses/${course.id}/learn`,
+        });
+      }
+
       return res.status(201).json(course.toJSON());
     } catch (err) {
       return next(err);
@@ -150,6 +165,54 @@ router.post(
       }
 
       return res.status(201).json(course.toJSON());
+    } catch (err) {
+      return next(err);
+    }
+  }
+);
+
+router.put(
+  '/:id/modules/:moduleId/lessons/:lessonId',
+  protect,
+  authorizeRoles('instructor'),
+  async (req, res, next) => {
+    try {
+      const course = await Course.findById(req.params.id);
+      if (!course) {
+        res.status(404);
+        throw new Error('Course not found.');
+      }
+
+      const targetModule = course.modules.id(req.params.moduleId);
+      if (!targetModule) {
+        res.status(404);
+        throw new Error('Module not found.');
+      }
+
+      const targetLesson = targetModule.lessons.id(req.params.lessonId);
+      if (!targetLesson) {
+        res.status(404);
+        throw new Error('Lesson not found.');
+      }
+
+      const { title, duration, videoUrl, resourceName, summary } = req.body;
+      if (title !== undefined) targetLesson.title = title;
+      if (duration !== undefined) targetLesson.duration = duration;
+      if (videoUrl !== undefined) targetLesson.videoUrl = videoUrl;
+      if (resourceName !== undefined) targetLesson.resourceName = resourceName;
+      if (summary !== undefined) targetLesson.summary = summary;
+
+      await course.save();
+
+      if (course.status === 'published') {
+        await Notification.create({
+          targetRole: 'student',
+          title: `Lesson updated in ${course.title}: ${targetLesson.title}`,
+          link: `/student/courses/${course.id}/learn`,
+        });
+      }
+
+      return res.json(course.toJSON());
     } catch (err) {
       return next(err);
     }

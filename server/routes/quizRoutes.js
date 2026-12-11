@@ -81,6 +81,35 @@ router.post('/', protect, authorizeRoles('instructor'), async (req, res, next) =
   }
 });
 
+router.put('/:id', protect, authorizeRoles('instructor'), async (req, res, next) => {
+  try {
+    const quiz = await Quiz.findById(req.params.id);
+    if (!quiz) {
+      res.status(404);
+      throw new Error('Quiz not found.');
+    }
+
+    const { courseId, title, passingScore, timeLimitMinutes, questions } = req.body;
+    if (courseId !== undefined) quiz.courseId = courseId;
+    if (title !== undefined) quiz.title = title;
+    if (passingScore !== undefined) quiz.passingScore = Number(passingScore);
+    if (timeLimitMinutes !== undefined) quiz.timeLimitMinutes = Number(timeLimitMinutes);
+    if (Array.isArray(questions)) quiz.questions = questions;
+
+    await quiz.save();
+
+    await Notification.create({
+      targetRole: 'student',
+      title: `Quiz updated: ${quiz.title}`,
+      link: '/student/quizzes',
+    });
+
+    return res.json(quiz.toJSON());
+  } catch (err) {
+    return next(err);
+  }
+});
+
 router.delete('/:id', protect, authorizeRoles('instructor'), async (req, res, next) => {
   try {
     await Quiz.findByIdAndDelete(req.params.id);

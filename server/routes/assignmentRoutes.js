@@ -47,6 +47,34 @@ router.post('/', protect, authorizeRoles('instructor'), async (req, res, next) =
   }
 });
 
+router.put('/:id', protect, authorizeRoles('instructor'), async (req, res, next) => {
+  try {
+    const assignment = await Assignment.findById(req.params.id);
+    if (!assignment) {
+      res.status(404);
+      throw new Error('Assignment not found.');
+    }
+
+    const { title, courseTitle, courseId, artifactName } = req.body;
+    if (title !== undefined) assignment.title = title;
+    if (courseTitle !== undefined) assignment.courseTitle = courseTitle;
+    if (courseId !== undefined) assignment.courseId = courseId || null;
+    if (artifactName !== undefined) assignment.artifactName = artifactName;
+
+    await assignment.save();
+
+    await Notification.create({
+      targetRole: 'student',
+      title: `Assignment updated: ${assignment.title}`,
+      link: '/student/assignments',
+    });
+
+    return res.json(assignment.toJSON());
+  } catch (err) {
+    return next(err);
+  }
+});
+
 router.patch('/:id/submit', protect, async (req, res, next) => {
   try {
     const assignment = await Assignment.findById(req.params.id);
