@@ -10,6 +10,7 @@ import PageHeader from '@/components/layout/PageHeader';
 import StudentNavbar from '@/components/layout/StudentNavbar';
 import StudentSidebar from '@/components/layout/StudentSidebar';
 import useAuth from '@/hooks/useAuth';
+import { LIVE_SYNC_EVENT } from '@/services/notificationService';
 import { studentService } from '@/services/studentService';
 
 const STATUS_TABS = [
@@ -25,23 +26,39 @@ export default function MyLearning() {
   const [statusFilter, setStatusFilter] = useState('all');
   const [query, setQuery] = useState('');
 
-  const loadLearning = useCallback(async () => {
-    if (!user) {
-      setEnrolledCourses([]);
-      setIsLoading(false);
-      return;
-    }
-    setIsLoading(true);
-    try {
-      const list = await studentService.getEnrolledCourses(user);
-      setEnrolledCourses(list);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [user]);
+  const loadLearning = useCallback(
+    async ({ silent = false } = {}) => {
+      if (!user) {
+        setEnrolledCourses([]);
+        setIsLoading(false);
+        return;
+      }
+      if (!silent) {
+        setIsLoading(true);
+      }
+      try {
+        const list = await studentService.getEnrolledCourses(user);
+        setEnrolledCourses(list);
+      } finally {
+        if (!silent) {
+          setIsLoading(false);
+        }
+      }
+    },
+    [user]
+  );
 
   useEffect(() => {
     loadLearning();
+    const handleSync = () => loadLearning({ silent: true });
+    window.addEventListener(LIVE_SYNC_EVENT, handleSync);
+    window.addEventListener('focus', handleSync);
+    window.addEventListener('storage', handleSync);
+    return () => {
+      window.removeEventListener(LIVE_SYNC_EVENT, handleSync);
+      window.removeEventListener('focus', handleSync);
+      window.removeEventListener('storage', handleSync);
+    };
   }, [loadLearning]);
 
   const filteredCourses = useMemo(() => {

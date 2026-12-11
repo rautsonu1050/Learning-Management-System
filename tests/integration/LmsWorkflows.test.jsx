@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+﻿import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -34,10 +34,10 @@ describe('EduLearn LMS Integration Workflows', () => {
     const user = userEvent.setup();
     renderApp(['/instructor/dashboard']);
 
-    expect(await screen.findByText('Welcome back')).toBeInTheDocument();
+    expect(await screen.findByText('Login to Your Account')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /Demo Instructor/i }));
-    await user.click(screen.getByRole('button', { name: 'Sign in' }));
+    await user.click(screen.getByRole('button', { name: /Sign In/i }));
 
     expect(
       await screen.findByText(/Welcome back, Dr\. Sarah Jenkins/i)

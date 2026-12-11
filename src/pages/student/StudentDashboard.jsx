@@ -11,6 +11,7 @@ import StudentNavbar from '@/components/layout/StudentNavbar';
 import StudentSidebar from '@/components/layout/StudentSidebar';
 import useAuth from '@/hooks/useAuth';
 import useCourses from '@/hooks/useCourses';
+import { LIVE_SYNC_EVENT } from '@/services/notificationService';
 import { studentService } from '@/services/studentService';
 
 export default function StudentDashboard() {
@@ -20,23 +21,39 @@ export default function StudentDashboard() {
   const [enrolledCourses, setEnrolledCourses] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  const loadEnrolled = useCallback(async () => {
-    if (!user) {
-      setEnrolledCourses([]);
-      setIsLoading(false);
-      return;
-    }
-    setIsLoading(true);
-    try {
-      const list = await studentService.getEnrolledCourses(user);
-      setEnrolledCourses(list);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [user]);
+  const loadEnrolled = useCallback(
+    async ({ silent = false } = {}) => {
+      if (!user) {
+        setEnrolledCourses([]);
+        setIsLoading(false);
+        return;
+      }
+      if (!silent) {
+        setIsLoading(true);
+      }
+      try {
+        const list = await studentService.getEnrolledCourses(user);
+        setEnrolledCourses(list);
+      } finally {
+        if (!silent) {
+          setIsLoading(false);
+        }
+      }
+    },
+    [user]
+  );
 
   useEffect(() => {
     loadEnrolled();
+    const handleSync = () => loadEnrolled({ silent: true });
+    window.addEventListener(LIVE_SYNC_EVENT, handleSync);
+    window.addEventListener('focus', handleSync);
+    window.addEventListener('storage', handleSync);
+    return () => {
+      window.removeEventListener(LIVE_SYNC_EVENT, handleSync);
+      window.removeEventListener('focus', handleSync);
+      window.removeEventListener('storage', handleSync);
+    };
   }, [loadEnrolled]);
 
   const publishedCourses = useMemo(

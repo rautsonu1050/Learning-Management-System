@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Bar,
@@ -12,12 +12,14 @@ import {
 import { Award, BookOpen, CheckCircle2, ClipboardCheck } from 'lucide-react';
 import Button from '@/components/common/Button';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
+import CertificateModal from '@/components/courses/CertificateModal';
 import StatsCard from '@/components/dashboard/StatsCard';
 import DashboardLayout from '@/components/layout/DashboardLayout';
 import PageHeader from '@/components/layout/PageHeader';
 import StudentNavbar from '@/components/layout/StudentNavbar';
 import StudentSidebar from '@/components/layout/StudentSidebar';
 import useAuth from '@/hooks/useAuth';
+import { LIVE_SYNC_EVENT } from '@/services/notificationService';
 import { quizService } from '@/services/quizService';
 import { studentService } from '@/services/studentService';
 import { COLORS } from '@/utils/constants';
@@ -26,36 +28,46 @@ export default function MyProgress() {
   const { user } = useAuth();
   const [enrolledCourses, setEnrolledCourses] = useState([]);
   const [quizResults, setQuizResults] = useState([]);
+  const [certificateCourse, setCertificateCourse] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  useEffect(() => {
-    let active = true;
-
-    async function loadData() {
+  const loadData = useCallback(
+    async ({ silent = false } = {}) => {
       if (!user) {
-        if (active) setIsLoading(false);
+        setIsLoading(false);
         return;
       }
-      setIsLoading(true);
+      if (!silent) {
+        setIsLoading(true);
+      }
       try {
         const [list, attempts] = await Promise.all([
           studentService.getEnrolledCourses(user),
           quizService.getStudentAttempts(user.id),
         ]);
-        if (active) {
-          setEnrolledCourses(list);
-          setQuizResults(Array.isArray(attempts) ? attempts : []);
-        }
+        setEnrolledCourses(list);
+        setQuizResults(Array.isArray(attempts) ? attempts : []);
       } finally {
-        if (active) setIsLoading(false);
+        if (!silent) {
+          setIsLoading(false);
+        }
       }
-    }
+    },
+    [user]
+  );
 
+  useEffect(() => {
     loadData();
+    const handleSync = () => loadData({ silent: true });
+    window.addEventListener(LIVE_SYNC_EVENT, handleSync);
+    window.addEventListener('focus', handleSync);
+    window.addEventListener('storage', handleSync);
     return () => {
-      active = false;
+      window.removeEventListener(LIVE_SYNC_EVENT, handleSync);
+      window.removeEventListener('focus', handleSync);
+      window.removeEventListener('storage', handleSync);
     };
-  }, [user]);
+  }, [loadData]);
 
   const summary = useMemo(() => {
     const totalLessonsCompleted = enrolledCourses.reduce(
@@ -86,6 +98,18 @@ export default function MyProgress() {
     };
   }, [enrolledCourses, quizResults]);
 
+  const bestQuizScoreByCourse = useMemo(() => {
+    const map = new Map();
+    quizResults.forEach((attempt) => {
+      const prev = map.get(attempt.courseId) ?? -1;
+      const pct = Number(attempt.percentage ?? 0);
+      if (pct > prev) {
+        map.set(attempt.courseId, pct);
+      }
+    });
+    return map;
+  }, [quizResults]);
+
   const chartData = useMemo(
     () =>
       enrolledCourses.map((c) => ({
@@ -102,7 +126,7 @@ export default function MyProgress() {
     >
       <PageHeader
         title="My Progress"
-        subtitle="Track lesson completion across your enrolled courses and quiz performance."
+        subtitle="Track lesson completion across your enrolled courses and download certificates."
         breadcrumbs={[
           { label: 'Dashboard', to: '/student/dashboard' },
           { label: 'My Progress' },
@@ -219,7 +243,7 @@ export default function MyProgress() {
                 <div>
                   <h2 className="text-base font-semibold text-heading">Course Breakdown</h2>
                   <p className="text-sm text-text-secondary">
-                    Resume lessons or inspect completed milestones
+                    Resume lessons or download certificates for completed courses
                   </p>
                 </div>
 
@@ -239,11 +263,24 @@ export default function MyProgress() {
                             {course.totalLessons || 0} lessons completed
                           </p>
                         </div>
-                        <Link to={`/student/courses/${course.id}/learn`}>
-                          <Button size="sm" variant="outline">
-                            {course.progress >= 100 ? 'Review' : 'Resume'}
-                          </Button>
-                        </Link>
+
+                        <div className="flex flex-wrap items-center gap-2">
+                          {course.progress >= 100 && (
+                            <Button
+                              size="sm"
+                              variant="primary"
+                              leftIcon={<Award size={14} />}
+                              onClick={() => setCertificateCourse(course)}
+                            >
+                              Certificate
+                            </Button>
+                          )}
+                          <Link to={`/student/courses/${course.id}/learn`}>
+                            <Button size="sm" variant="outline">
+                              {course.progress >= 100 ? 'Review' : 'Resume'}
+                            </Button>
+                          </Link>
+                        </div>
                       </div>
 
                       <div className="flex items-center gap-3">
@@ -272,6 +309,15 @@ export default function MyProgress() {
           )}
         </>
       )}
+
+      <CertificateModal
+        isOpen={Boolean(certificateCourse)}
+        onClose={() => setCertificateCourse(null)}
+        course={certificateCourse}
+        studentName={user?.name}
+        studentId={user?.id}
+        score={bestQuizScoreByCourse.get(certificateCourse?.id) ?? 100}
+      />
     </DashboardLayout>
   );
 }

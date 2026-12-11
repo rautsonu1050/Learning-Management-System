@@ -10,6 +10,7 @@ import StudentNavbar from '@/components/layout/StudentNavbar';
 import StudentSidebar from '@/components/layout/StudentSidebar';
 import useAuth from '@/hooks/useAuth';
 import { communityService } from '@/services/communityService';
+import { LIVE_SYNC_EVENT } from '@/services/notificationService';
 import { STATUS_STYLES } from '@/utils/constants';
 import { formatShortDate } from '@/utils/formatDate';
 
@@ -23,20 +24,31 @@ export default function StudentAssignments() {
   const [activeAssignment, setActiveAssignment] = useState(null);
   const [artifactInput, setArtifactInput] = useState('');
 
-  const loadAssignments = useCallback(async () => {
-    setIsLoading(true);
+  const loadAssignments = useCallback(async ({ silent = false } = {}) => {
+    if (!silent) {
+      setIsLoading(true);
+    }
     try {
       const list = await communityService.getAssignments();
       setAssignments(list);
     } finally {
-      setIsLoading(false);
+      if (!silent) {
+        setIsLoading(false);
+      }
     }
   }, []);
 
   useEffect(() => {
     loadAssignments();
-    window.addEventListener('storage', loadAssignments);
-    return () => window.removeEventListener('storage', loadAssignments);
+    const handleSync = () => loadAssignments({ silent: true });
+    window.addEventListener(LIVE_SYNC_EVENT, handleSync);
+    window.addEventListener('focus', handleSync);
+    window.addEventListener('storage', handleSync);
+    return () => {
+      window.removeEventListener(LIVE_SYNC_EVENT, handleSync);
+      window.removeEventListener('focus', handleSync);
+      window.removeEventListener('storage', handleSync);
+    };
   }, [loadAssignments]);
 
   const studentAssignments = useMemo(() => {

@@ -19,6 +19,7 @@ import StudentNavbar from '@/components/layout/StudentNavbar';
 import StudentSidebar from '@/components/layout/StudentSidebar';
 import useAuth from '@/hooks/useAuth';
 import { courseService } from '@/services/courseService';
+import { LIVE_SYNC_EVENT } from '@/services/notificationService';
 import { studentService } from '@/services/studentService';
 import { formatCurrency, formatNumber } from '@/utils/formatDate';
 
@@ -34,28 +35,44 @@ export default function StudentCourseDetails() {
   const [isEnrolling, setIsEnrolling] = useState(false);
   const [error, setError] = useState('');
 
-  const loadCourseDetails = useCallback(async () => {
-    setIsLoading(true);
-    setError('');
-    try {
-      const [result, enrolledList] = await Promise.all([
-        courseService.getCourseById(courseId),
-        user ? studentService.getEnrolledCourses(user) : [],
-      ]);
-      setCourse(result);
+  const loadCourseDetails = useCallback(
+    async ({ silent = false } = {}) => {
+      if (!silent) {
+        setIsLoading(true);
+      }
+      setError('');
+      try {
+        const [result, enrolledList] = await Promise.all([
+          courseService.getCourseById(courseId),
+          user ? studentService.getEnrolledCourses(user) : [],
+        ]);
+        setCourse(result);
 
-      const matched = enrolledList.find((item) => item.id === courseId);
-      setIsEnrolled(Boolean(matched));
-      setCompletedIds(matched?.completedLessonIds || []);
-    } catch (err) {
-      setError(err.message || 'Course not found.');
-    } finally {
-      setIsLoading(false);
-    }
-  }, [courseId, user]);
+        const matched = enrolledList.find((item) => item.id === courseId);
+        setIsEnrolled(Boolean(matched));
+        setCompletedIds(matched?.completedLessonIds || []);
+      } catch (err) {
+        setError(err.message || 'Course not found.');
+      } finally {
+        if (!silent) {
+          setIsLoading(false);
+        }
+      }
+    },
+    [courseId, user]
+  );
 
   useEffect(() => {
     loadCourseDetails();
+    const handleSync = () => loadCourseDetails({ silent: true });
+    window.addEventListener(LIVE_SYNC_EVENT, handleSync);
+    window.addEventListener('focus', handleSync);
+    window.addEventListener('storage', handleSync);
+    return () => {
+      window.removeEventListener(LIVE_SYNC_EVENT, handleSync);
+      window.removeEventListener('focus', handleSync);
+      window.removeEventListener('storage', handleSync);
+    };
   }, [loadCourseDetails]);
 
   const handleEnroll = async () => {

@@ -9,6 +9,7 @@ import PageHeader from '@/components/layout/PageHeader';
 import StudentNavbar from '@/components/layout/StudentNavbar';
 import StudentSidebar from '@/components/layout/StudentSidebar';
 import useAuth from '@/hooks/useAuth';
+import { LIVE_SYNC_EVENT } from '@/services/notificationService';
 import { quizService } from '@/services/quizService';
 import { studentService } from '@/services/studentService';
 
@@ -21,27 +22,40 @@ export default function StudentQuizzes() {
   const [scope, setScope] = useState('enrolled');
   const [isLoading, setIsLoading] = useState(true);
 
-  const loadData = useCallback(async () => {
-    setIsLoading(true);
-    try {
-      const [quizList, enrolled, studentAttempts] = await Promise.all([
-        quizService.getQuizzes(),
-        user ? studentService.getEnrolledCourses(user) : [],
-        user ? quizService.getStudentAttempts(user.id) : [],
-      ]);
-      setQuizzes(quizList);
-      setEnrolledCourses(enrolled);
-      setAttempts(studentAttempts);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [user]);
+  const loadData = useCallback(
+    async ({ silent = false } = {}) => {
+      if (!silent) {
+        setIsLoading(true);
+      }
+      try {
+        const [quizList, enrolled, studentAttempts] = await Promise.all([
+          quizService.getQuizzes(),
+          user ? studentService.getEnrolledCourses(user) : [],
+          user ? quizService.getStudentAttempts(user.id) : [],
+        ]);
+        setQuizzes(quizList);
+        setEnrolledCourses(enrolled);
+        setAttempts(studentAttempts);
+      } finally {
+        if (!silent) {
+          setIsLoading(false);
+        }
+      }
+    },
+    [user]
+  );
 
   useEffect(() => {
     loadData();
-    const handleStorage = () => loadData();
-    window.addEventListener('storage', handleStorage);
-    return () => window.removeEventListener('storage', handleStorage);
+    const handleSync = () => loadData({ silent: true });
+    window.addEventListener(LIVE_SYNC_EVENT, handleSync);
+    window.addEventListener('focus', handleSync);
+    window.addEventListener('storage', handleSync);
+    return () => {
+      window.removeEventListener(LIVE_SYNC_EVENT, handleSync);
+      window.removeEventListener('focus', handleSync);
+      window.removeEventListener('storage', handleSync);
+    };
   }, [loadData]);
 
   const enrolledCourseMap = useMemo(() => {
