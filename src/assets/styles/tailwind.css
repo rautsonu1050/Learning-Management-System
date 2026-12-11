@@ -1,38 +1,42 @@
 @import "tailwindcss";
 
 @theme {
-  /* Brand Colors */
-  --color-primary: #4F46E5;
-  --color-primary-hover: #4338CA;
-  --color-secondary: #7C3AED;
+  /* EduLearn Brand Colors */
+  --color-primary: #5428D8;
+  --color-primary-hover: #431CB8;
+  --color-secondary: #8B6AE8;
+  --color-gold: #D6A83F;
+  --color-gold-light: #F5E6B8;
+  --color-lavender: #F0EBFF;
+  --color-ivory: #FFFEFC;
 
   /* Layout Colors */
-  --color-sidebar: #0F172A;
+  --color-sidebar: #11143A;
   --color-background: #F8FAFC;
   --color-surface: #FFFFFF;
   --color-border: #E2E8F0;
 
   /* Typography Colors */
-  --color-heading: #0F172A;
-  --color-text-primary: #334155;
+  --color-heading: #11143A;
+  --color-text-primary: #26304F;
   --color-text-secondary: #64748B;
   --color-text-muted: #94A3B8;
 
   /* Status Colors */
   --color-success: #16A34A;
-  --color-warning: #F59E0B;
+  --color-warning: #D6A83F;
   --color-danger: #DC2626;
   --color-info: #2563EB;
 
   /* Typography */
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 
-  /* Border Radius (10-14px design rule) */
-  --radius-card: 12px;
-  --radius-card-lg: 14px;
+  /* Border Radius */
+  --radius-card: 16px;
+  --radius-card-lg: 16px;
   --radius-control: 10px;
 
   /* Subtle SaaS Shadows */
-  --shadow-card: 0 1px 2px 0 rgba(15, 23, 42, 0.04), 0 1px 3px 0 rgba(15, 23, 42, 0.06);
-  --shadow-modal: 0 12px 32px -4px rgba(15, 23, 42, 0.14), 0 4px 12px -2px rgba(15, 23, 42, 0.06);
+  --shadow-card: 0 2px 6px -1px rgba(17, 20, 58, 0.05), 0 1px 3px 0 rgba(17, 20, 58, 0.04);
+  --shadow-modal: 0 16px 36px -6px rgba(17, 20, 58, 0.16), 0 6px 16px -4px rgba(17, 20, 58, 0.08);
 }

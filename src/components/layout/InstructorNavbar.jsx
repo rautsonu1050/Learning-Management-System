@@ -26,12 +26,14 @@ const INITIAL_NOTIFICATIONS = [
 ];
 
 function getInitials(name = '') {
-  return name
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0].toUpperCase())
-    .join('') || 'IN';
+  return (
+    name
+      .split(' ')
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0].toUpperCase())
+      .join('') || 'IN'
+  );
 }
 
 export default function InstructorNavbar({ onOpenSidebar }) {
@@ -88,8 +90,7 @@ export default function InstructorNavbar({ onOpenSidebar }) {
   };
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-4 border-b border-border bg-surface px-4 sm:px-6 lg:px-8">
-      {/* Left: Mobile Menu + Search */}
+    <header className="sticky top-0 z-30 flex h-[72px] shrink-0 items-center justify-between gap-4 border-b border-border bg-surface px-4 sm:px-6 lg:px-8">
       <div className="flex flex-1 items-center gap-3">
         <button
           type="button"
@@ -110,9 +111,7 @@ export default function InstructorNavbar({ onOpenSidebar }) {
         </form>
       </div>
 
-      {/* Right: Notifications & Profile */}
       <div className="flex items-center gap-2 sm:gap-3">
-        {/* Notifications */}
         <div className="relative" ref={notifRef}>
           <button
             type="button"
@@ -135,7 +134,7 @@ export default function InstructorNavbar({ onOpenSidebar }) {
           </button>
 
           {isNotifOpen && (
-            <div className="absolute right-0 mt-2 w-80 rounded-[12px] border border-border bg-surface p-3 shadow-modal">
+            <div className="absolute right-0 mt-2 w-80 rounded-[16px] border border-border bg-surface p-3 shadow-modal">
               <div className="mb-2 flex items-center justify-between border-b border-border pb-2">
                 <span className="text-sm font-semibold text-heading">Notifications</span>
                 {unreadCount > 0 && (
@@ -155,7 +154,7 @@ export default function InstructorNavbar({ onOpenSidebar }) {
                     key={item.id}
                     className={[
                       'rounded-[10px] px-3 py-2 text-xs transition-colors',
-                      item.unread ? 'bg-[#EEF2FF]/70' : 'bg-background/60',
+                      item.unread ? 'bg-[#F0EBFF]/75' : 'bg-background/60',
                     ].join(' ')}
                   >
                     <p className="font-medium text-heading">{item.title}</p>
@@ -167,7 +166,6 @@ export default function InstructorNavbar({ onOpenSidebar }) {
           )}
         </div>
 
-        {/* Instructor Profile Dropdown */}
         <div className="relative" ref={profileRef}>
           <button
             type="button"
@@ -194,7 +192,7 @@ export default function InstructorNavbar({ onOpenSidebar }) {
           </button>
 
           {isProfileOpen && (
-            <div className="absolute right-0 mt-2 w-56 rounded-[12px] border border-border bg-surface p-2 shadow-modal">
+            <div className="absolute right-0 mt-2 w-56 rounded-[16px] border border-border bg-surface p-2 shadow-modal">
               <div className="border-b border-border px-3 py-2">
                 <p className="text-sm font-semibold text-heading">{user?.name}</p>
                 <p className="truncate text-xs text-text-secondary">{user?.email}</p>
@@ -203,7 +201,7 @@ export default function InstructorNavbar({ onOpenSidebar }) {
                 <Link
                   to="/instructor/settings"
                   onClick={() => setIsProfileOpen(false)}
-                  className="flex items-center gap-2.5 rounded-[8px] px-3 py-2 text-sm text-text-primary transition-colors hover:bg-background hover:text-heading"
+                  className="flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-sm text-text-primary transition-colors hover:bg-background hover:text-heading"
                 >
                   <Settings size={15} aria-hidden="true" />
                   <span>Profile &amp; Settings</span>
@@ -214,7 +212,7 @@ export default function InstructorNavbar({ onOpenSidebar }) {
                     setIsProfileOpen(false);
                     logout();
                   }}
-                  className="flex w-full items-center gap-2.5 rounded-[8px] px-3 py-2 text-sm text-danger transition-colors hover:bg-[#FEF2F2]"
+                  className="flex w-full items-center gap-2.5 rounded-[10px] px-3 py-2 text-sm text-danger transition-colors hover:bg-[#FEF2F2]"
                 >
                   <LogOut size={15} aria-hidden="true" />
                   <span>Sign out</span>

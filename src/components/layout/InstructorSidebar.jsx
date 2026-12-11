@@ -71,10 +71,9 @@ export default function InstructorSidebar({ isOpen = false, onClose }) {
 
   return (
     <>
-      {/* Mobile Backdrop */}
       {isOpen && (
         <div
-          className="fixed inset-0 z-40 bg-[#0F172A]/60 lg:hidden"
+          className="fixed inset-0 z-40 bg-[#11143A]/60 lg:hidden"
           aria-hidden="true"
           onClick={onClose}
         />
@@ -83,13 +82,13 @@ export default function InstructorSidebar({ isOpen = false, onClose }) {
       <aside
         aria-label="Instructor sidebar navigation"
         className={[
-          'fixed inset-y-0 left-0 z-50 flex w-[260px] flex-col bg-sidebar text-white transition-transform duration-200 motion-reduce:transition-none',
+          'fixed inset-y-0 left-0 z-50 flex w-[250px] flex-col bg-sidebar text-white transition-transform duration-200 motion-reduce:transition-none',
           'lg:static lg:z-auto lg:translate-x-0 lg:shrink-0',
           isOpen ? 'translate-x-0' : '-translate-x-full',
         ].join(' ')}
       >
-        {/* Brand Header */}
-        <div className="flex h-16 items-center justify-between border-b border-white/10 px-5">
+        {/* Brand Header (72px) */}
+        <div className="flex h-[72px] items-center justify-between border-b border-white/10 px-5">
           <NavLink
             to="/instructor/dashboard"
             onClick={handleLinkClick}
@@ -120,7 +119,7 @@ export default function InstructorSidebar({ isOpen = false, onClose }) {
         <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
           {INSTRUCTOR_NAV_GROUPS.map((group) => (
             <div key={group.label}>
-              <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+              <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8]">
                 {group.label}
               </p>
               <ul className="space-y-1">

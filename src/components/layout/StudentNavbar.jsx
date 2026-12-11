@@ -1,9 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Bell, ChevronDown, LogOut, Menu, Settings } from 'lucide-react';
+import { Bell, ChevronDown, LogOut, Menu, Settings, X } from 'lucide-react';
 import SearchBar from '@/components/common/SearchBar';
 import useAuth from '@/hooks/useAuth';
-import { NOTIF_EVENT, notificationService } from '@/services/notificationService';
+import {
+  LIVE_SYNC_EVENT,
+  NOTIF_EVENT,
+  notificationService,
+} from '@/services/notificationService';
 import { USER_ROLES } from '@/utils/constants';
 import { formatRelativeTime } from '@/utils/formatDate';
 
@@ -24,33 +28,58 @@ export default function StudentNavbar({ onOpenSidebar }) {
 
   const [searchValue, setSearchValue] = useState('');
   const [notifications, setNotifications] = useState([]);
+  const [liveToast, setLiveToast] = useState(null);
   const [isNotifOpen, setIsNotifOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
 
   const notifRef = useRef(null);
   const profileRef = useRef(null);
+  const latestNotifIdRef = useRef(null);
+  const hasLoadedRef = useRef(false);
 
   const unreadCount = notifications.filter((item) => item.unread).length;
 
   const refreshNotifications = useCallback(async () => {
     const list = await notificationService.getForRole(USER_ROLES.STUDENT);
-    setNotifications(Array.isArray(list) ? list : []);
+    const normalized = Array.isArray(list) ? list : [];
+    setNotifications(normalized);
+
+    const newest = normalized[0];
+    if (newest) {
+      if (hasLoadedRef.current && latestNotifIdRef.current !== newest.id && newest.unread) {
+        setLiveToast(newest);
+        window.dispatchEvent(new Event(LIVE_SYNC_EVENT));
+      }
+      latestNotifIdRef.current = newest.id;
+    }
+    hasLoadedRef.current = true;
   }, []);
 
   useEffect(() => {
     refreshNotifications();
-    const intervalId = setInterval(refreshNotifications, 15000);
+    const intervalId = setInterval(refreshNotifications, 10000);
+
+    const handleFocus = () => {
+      refreshNotifications();
+      window.dispatchEvent(new Event(LIVE_SYNC_EVENT));
+    };
 
     window.addEventListener(NOTIF_EVENT, refreshNotifications);
     window.addEventListener('storage', refreshNotifications);
-    window.addEventListener('focus', refreshNotifications);
+    window.addEventListener('focus', handleFocus);
     return () => {
       clearInterval(intervalId);
       window.removeEventListener(NOTIF_EVENT, refreshNotifications);
       window.removeEventListener('storage', refreshNotifications);
-      window.removeEventListener('focus', refreshNotifications);
+      window.removeEventListener('focus', handleFocus);
     };
   }, [refreshNotifications]);
+
+  useEffect(() => {
+    if (!liveToast) return undefined;
+    const timer = setTimeout(() => setLiveToast(null), 6000);
+    return () => clearTimeout(timer);
+  }, [liveToast]);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -93,7 +122,7 @@ export default function StudentNavbar({ onOpenSidebar }) {
   };
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-4 border-b border-border bg-surface px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-30 flex h-[72px] shrink-0 items-center justify-between gap-4 border-b border-border bg-surface px-4 sm:px-6 lg:px-8">
       <div className="flex flex-1 items-center gap-3">
         <button
           type="button"
@@ -133,13 +162,13 @@ export default function StudentNavbar({ onOpenSidebar }) {
             {unreadCount > 0 && (
               <span
                 aria-hidden="true"
-                className="absolute right-2 top-2 h-2 w-2 rounded-full bg-secondary ring-2 ring-surface"
+                className="absolute right-2 top-2 h-2 w-2 rounded-full bg-primary ring-2 ring-surface"
               />
             )}
           </button>
 
           {isNotifOpen && (
-            <div className="absolute right-0 mt-2 w-80 rounded-[12px] border border-border bg-surface p-3 shadow-modal">
+            <div className="absolute right-0 mt-2 w-80 rounded-[16px] border border-border bg-surface p-3 shadow-modal">
               <div className="mb-2 flex items-center justify-between border-b border-border pb-2">
                 <span className="text-sm font-semibold text-heading">Notifications</span>
                 {unreadCount > 0 && (
@@ -168,8 +197,8 @@ export default function StudentNavbar({ onOpenSidebar }) {
                           if (item.link) navigate(item.link);
                         }}
                         className={[
-                          'w-full rounded-[10px] px-3 py-2 text-left text-xs transition-colors hover:bg-[#EEF2FF]',
-                          item.unread ? 'bg-[#F5F3FF]/80' : 'bg-background/60',
+                          'w-full rounded-[10px] px-3 py-2 text-left text-xs transition-colors hover:bg-[#F0EBFF]',
+                          item.unread ? 'bg-[#F0EBFF]/75' : 'bg-background/60',
                         ].join(' ')}
                       >
                         <p className="font-medium text-heading">{item.title}</p>
@@ -197,7 +226,7 @@ export default function StudentNavbar({ onOpenSidebar }) {
             aria-haspopup="true"
             className="flex items-center gap-2.5 rounded-[10px] border border-border bg-surface py-1.5 pl-1.5 pr-2.5 transition-colors duration-150 hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-secondary text-xs font-bold text-white">
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-xs font-bold text-white">
               {getInitials(user?.name)}
             </span>
             <div className="hidden text-left md:block">
@@ -212,7 +241,7 @@ export default function StudentNavbar({ onOpenSidebar }) {
           </button>
 
           {isProfileOpen && (
-            <div className="absolute right-0 mt-2 w-56 rounded-[12px] border border-border bg-surface p-2 shadow-modal">
+            <div className="absolute right-0 mt-2 w-56 rounded-[16px] border border-border bg-surface p-2 shadow-modal">
               <div className="border-b border-border px-3 py-2">
                 <p className="text-sm font-semibold text-heading">{user?.name}</p>
                 <p className="truncate text-xs text-text-secondary">{user?.email}</p>
@@ -221,7 +250,7 @@ export default function StudentNavbar({ onOpenSidebar }) {
                 <Link
                   to="/student/settings"
                   onClick={() => setIsProfileOpen(false)}
-                  className="flex items-center gap-2.5 rounded-[8px] px-3 py-2 text-sm text-text-primary transition-colors hover:bg-background hover:text-heading"
+                  className="flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-sm text-text-primary transition-colors hover:bg-background hover:text-heading"
                 >
                   <Settings size={15} aria-hidden="true" />
                   <span>Profile Settings</span>
@@ -232,7 +261,7 @@ export default function StudentNavbar({ onOpenSidebar }) {
                     setIsProfileOpen(false);
                     logout();
                   }}
-                  className="flex w-full items-center gap-2.5 rounded-[8px] px-3 py-2 text-sm text-danger transition-colors hover:bg-[#FEF2F2]"
+                  className="flex w-full items-center gap-2.5 rounded-[10px] px-3 py-2 text-sm text-danger transition-colors hover:bg-[#FEF2F2]"
                 >
                   <LogOut size={15} aria-hidden="true" />
                   <span>Sign out</span>
@@ -242,6 +271,42 @@ export default function StudentNavbar({ onOpenSidebar }) {
           )}
         </div>
       </div>
+
+      {/* Live Instructor Update Toast */}
+      {liveToast && (
+        <div
+          role="status"
+          className="fixed bottom-5 right-5 z-50 flex max-w-sm items-start gap-3 rounded-[16px] border border-primary/30 bg-surface p-4 shadow-modal"
+        >
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F0EBFF] text-primary">
+            <Bell size={16} aria-hidden="true" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-semibold text-heading">{liveToast.title}</p>
+            {liveToast.link && (
+              <button
+                type="button"
+                onClick={() => {
+                  const target = liveToast.link;
+                  setLiveToast(null);
+                  navigate(target);
+                }}
+                className="mt-1 text-xs font-semibold text-primary hover:underline"
+              >
+                Open update
+              </button>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={() => setLiveToast(null)}
+            aria-label="Dismiss notification"
+            className="rounded p-1 text-text-muted hover:bg-background hover:text-heading"
+          >
+            <X size={14} aria-hidden="true" />
+          </button>
+        </div>
+      )}
     </header>
   );
 }

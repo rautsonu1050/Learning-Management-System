@@ -2,32 +2,34 @@
 
 :root {
   /* Brand */
-  --color-primary: #4F46E5;
-  --color-primary-hover: #4338CA;
-  --color-secondary: #7C3AED;
+  --color-primary: #5428D8;
+  --color-primary-hover: #431CB8;
+  --color-secondary: #8B6AE8;
+  --color-gold: #D6A83F;
+  --color-lavender: #F0EBFF;
+  --color-ivory: #FFFEFC;
 
   /* Surfaces & Layout */
-  --color-sidebar: #0F172A;
+  --color-sidebar: #11143A;
   --color-bg: #F8FAFC;
   --color-surface: #FFFFFF;
   --color-border: #E2E8F0;
 
   /* Text */
-  --color-heading: #0F172A;
-  --color-text-primary: #334155;
+  --color-heading: #11143A;
+  --color-text-primary: #26304F;
   --color-text-secondary: #64748B;
   --color-text-muted: #94A3B8;
-  --color-text-white: #FFFFFF;
 
   /* Status */
   --color-success: #16A34A;
-  --color-warning: #F59E0B;
+  --color-warning: #D6A83F;
   --color-danger: #DC2626;
   --color-info: #2563EB;
 
   /* Layout Metrics */
-  --header-height: 64px;
-  --sidebar-width: 260px;
+  --header-height: 72px;
+  --sidebar-width: 250px;
 }
 
 @layer base {
@@ -41,15 +43,15 @@
     margin: 0;
     background-color: var(--color-bg);
     color: var(--color-text-primary);
-    font-size: 0.9375rem;
-    line-height: 1.5;
+    font-size: 16px;
+    line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
   h1, h2, h3, h4, h5, h6 {
     color: var(--color-heading);
-    letter-spacing: -0.015em;
+    letter-spacing: -0.02em;
   }
 
   button:not(:disabled),
@@ -69,8 +71,15 @@
   .edu-card {
     background-color: var(--color-surface);
     border: 1px solid var(--color-border);
-    border-radius: 12px;
+    border-radius: 16px;
     box-shadow: var(--shadow-card);
+    transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+  }
+
+  .edu-card-interactive:hover {
+    border-color: #CBD5E1;
+    box-shadow: 0 8px 24px -6px rgba(17, 20, 58, 0.08);
+    transform: translateY(-2px);
   }
 }
 

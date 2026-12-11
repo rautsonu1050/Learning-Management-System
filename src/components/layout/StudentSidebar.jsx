@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
 import {
   Award,
+  BarChart3,
   BookOpen,
   ClipboardCheck,
   Compass,
@@ -23,7 +24,8 @@ const STUDENT_NAV_GROUPS = [
       { to: '/student/my-learning', label: 'My Learning', icon: BookOpen },
       { to: '/student/quizzes', label: 'Quizzes', icon: ClipboardCheck },
       { to: '/student/assignments', label: 'Assignments', icon: FileText },
-      { to: '/student/progress', label: 'My Progress', icon: Award },
+      { to: '/student/progress', label: 'My Progress', icon: BarChart3 },
+      { to: '/student/certificates', label: 'Certificates', icon: Award },
     ],
   },
   {
@@ -62,7 +64,7 @@ export default function StudentSidebar({ isOpen = false, onClose }) {
     <>
       {isOpen && (
         <div
-          className="fixed inset-0 z-40 bg-[#0F172A]/60 lg:hidden"
+          className="fixed inset-0 z-40 bg-[#11143A]/60 lg:hidden"
           aria-hidden="true"
           onClick={onClose}
         />
@@ -71,13 +73,13 @@ export default function StudentSidebar({ isOpen = false, onClose }) {
       <aside
         aria-label="Student sidebar navigation"
         className={[
-          'fixed inset-y-0 left-0 z-50 flex w-[260px] flex-col bg-sidebar text-white transition-transform duration-200 motion-reduce:transition-none',
+          'fixed inset-y-0 left-0 z-50 flex w-[250px] flex-col bg-sidebar text-white transition-transform duration-200 motion-reduce:transition-none',
           'lg:static lg:z-auto lg:translate-x-0 lg:shrink-0',
           isOpen ? 'translate-x-0' : '-translate-x-full',
         ].join(' ')}
       >
-        {/* Brand Header */}
-        <div className="flex h-16 items-center justify-between border-b border-white/10 px-5">
+        {/* Brand Header (72px) */}
+        <div className="flex h-[72px] items-center justify-between border-b border-white/10 px-5">
           <NavLink
             to="/student/dashboard"
             onClick={handleLinkClick}
@@ -89,7 +91,7 @@ export default function StudentSidebar({ isOpen = false, onClose }) {
                 EduLearn
               </span>
               <span className="mt-0.5 block text-[11px] font-medium text-[#94A3B8]">
-                Student Portal
+                Learn &bull; Practice &bull; Grow
               </span>
             </div>
           </NavLink>
@@ -108,7 +110,7 @@ export default function StudentSidebar({ isOpen = false, onClose }) {
         <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
           {STUDENT_NAV_GROUPS.map((group) => (
             <div key={group.label}>
-              <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+              <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8]">
                 {group.label}
               </p>
               <ul className="space-y-1">
