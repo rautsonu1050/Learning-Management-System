@@ -4,6 +4,7 @@ const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000
 const USE_MOCK = import.meta.env.VITE_USE_MOCK_DATA !== 'false';
 const NOTIF_STORAGE_KEY = `${import.meta.env.VITE_STORAGE_PREFIX || 'edulearn_'}notifications`;
 export const NOTIF_EVENT = 'edulearn:notifications-updated';
+export const LIVE_SYNC_EVENT = 'edulearn:live-sync';
 
 const INITIAL_NOTIFICATIONS = [
   {
@@ -41,6 +42,7 @@ function readNotifications() {
 function writeNotifications(list) {
   localStorage.setItem(NOTIF_STORAGE_KEY, JSON.stringify(list));
   window.dispatchEvent(new Event(NOTIF_EVENT));
+  window.dispatchEvent(new Event(LIVE_SYNC_EVENT));
 }
 
 async function apiRequest(endpoint, options = {}) {

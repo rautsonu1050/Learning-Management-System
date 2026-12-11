@@ -164,6 +164,12 @@ export const courseService = {
         title: `New course published: ${updatedCourse.title}`,
         link: `/student/courses/${updatedCourse.id}`,
       });
+    } else if (updatedCourse.status === 'published') {
+      notificationService.push({
+        targetRole: USER_ROLES.STUDENT,
+        title: `Course updated: ${updatedCourse.title}`,
+        link: `/student/courses/${updatedCourse.id}`,
+      });
     }
 
     return updatedCourse;
@@ -240,6 +246,47 @@ export const courseService = {
       notificationService.push({
         targetRole: USER_ROLES.STUDENT,
         title: `New lesson added to ${updated.title}: ${newLesson.title}`,
+        link: `/student/courses/${updated.id}/learn`,
+      });
+    }
+
+    return updated;
+  },
+
+  async updateLesson(courseId, moduleId, lessonId, lessonPayload) {
+    const lessonBody = {
+      title: lessonPayload.title.trim(),
+      duration: lessonPayload.duration?.trim() || '10:00',
+      videoUrl: lessonPayload.videoUrl?.trim() || '',
+      resourceName: lessonPayload.resourceName?.trim() || '',
+      summary: lessonPayload.summary?.trim() || '',
+    };
+
+    if (!USE_MOCK) {
+      return apiRequest(`/courses/${courseId}/modules/${moduleId}/lessons/${lessonId}`, {
+        method: 'PUT',
+        body: JSON.stringify(lessonBody),
+      });
+    }
+
+    const course = await this.getCourseById(courseId);
+    const nextModules = (course.modules || []).map((mod) =>
+      mod.id === moduleId
+        ? {
+            ...mod,
+            lessons: (mod.lessons || []).map((les) =>
+              les.id === lessonId ? { ...les, ...lessonBody } : les
+            ),
+          }
+        : mod
+    );
+
+    const updated = await this.updateCourse(courseId, { modules: nextModules });
+
+    if (updated.status === 'published') {
+      notificationService.push({
+        targetRole: USER_ROLES.STUDENT,
+        title: `Lesson updated in ${updated.title}: ${lessonBody.title}`,
         link: `/student/courses/${updated.id}/learn`,
       });
     }

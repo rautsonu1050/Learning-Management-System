@@ -100,13 +100,14 @@ export const communityService = {
     const created = {
       id: `asg-${Date.now()}`,
       title: payload.title.trim(),
+      courseId: payload.courseId || null,
       courseTitle: payload.courseTitle,
       studentName: 'Unassigned (Published Prompt)',
       submittedAt: new Date().toISOString(),
       status: 'pending',
       score: null,
       feedback: '',
-      artifactName: 'assignment-brief.pdf',
+      artifactName: payload.artifactName || 'assignment-brief.pdf',
     };
     localStorage.setItem(ASSIGNMENTS_KEY, JSON.stringify([created, ...current]));
     notificationService.push({
@@ -115,6 +116,35 @@ export const communityService = {
       link: '/student/assignments',
     });
     return created;
+  },
+
+  async updateAssignment(assignmentId, payload) {
+    if (!USE_MOCK) {
+      return apiRequest(`/assignments/${assignmentId}`, {
+        method: 'PUT',
+        body: JSON.stringify(payload),
+      });
+    }
+    const current = readLocal(ASSIGNMENTS_KEY, INITIAL_ASSIGNMENTS);
+    const updated = current.map((item) =>
+      item.id === assignmentId
+        ? {
+            ...item,
+            title: payload.title?.trim() ?? item.title,
+            courseId: payload.courseId ?? item.courseId,
+            courseTitle: payload.courseTitle ?? item.courseTitle,
+            artifactName: payload.artifactName ?? item.artifactName,
+          }
+        : item
+    );
+    localStorage.setItem(ASSIGNMENTS_KEY, JSON.stringify(updated));
+    const target = updated.find((i) => i.id === assignmentId);
+    notificationService.push({
+      targetRole: USER_ROLES.STUDENT,
+      title: `Assignment updated: ${target?.title}`,
+      link: '/student/assignments',
+    });
+    return target;
   },
 
   async submitAssignment(assignmentId, artifactName, user) {

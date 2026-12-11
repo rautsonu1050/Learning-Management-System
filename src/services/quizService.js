@@ -278,6 +278,43 @@ export const quizService = {
     return newQuiz;
   },
 
+  async updateQuiz(quizId, payload) {
+    const body = {
+      courseId: payload.courseId,
+      title: payload.title.trim(),
+      passingScore: Number(payload.passingScore || 70),
+      timeLimitMinutes: Number(payload.timeLimitMinutes || 15),
+      questions: (payload.questions || []).map(
+        ({ prompt, options, correctIndex, explanation }) => ({
+          prompt,
+          options,
+          correctIndex,
+          explanation,
+        })
+      ),
+    };
+
+    if (!USE_MOCK) {
+      return apiRequest(`/quizzes/${quizId}`, {
+        method: 'PUT',
+        body: JSON.stringify(body),
+      });
+    }
+
+    const quizzes = readQuizzes();
+    const updated = quizzes.map((q) => (q.id === quizId ? { ...q, ...body } : q));
+    writeQuizzes(updated);
+    const target = updated.find((q) => q.id === quizId);
+
+    notificationService.push({
+      targetRole: USER_ROLES.STUDENT,
+      title: `Quiz updated: ${target?.title}`,
+      link: '/student/quizzes',
+    });
+
+    return target;
+  },
+
   async deleteQuiz(quizId) {
     if (!USE_MOCK) {
       return apiRequest(`/quizzes/${quizId}`, { method: 'DELETE' });

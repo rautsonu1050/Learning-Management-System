@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { courseService } from '@/services/courseService';
+import { LIVE_SYNC_EVENT } from '@/services/notificationService';
 import { STORAGE_KEYS } from '@/utils/constants';
 
 export function filterAndSortCourses(
@@ -46,8 +47,10 @@ export function useCourses() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const fetchCourses = useCallback(async () => {
-    setIsLoading(true);
+  const fetchCourses = useCallback(async ({ silent = false } = {}) => {
+    if (!silent) {
+      setIsLoading(true);
+    }
     setError('');
     try {
       const data = await courseService.getCourses();
@@ -55,7 +58,9 @@ export function useCourses() {
     } catch (err) {
       setError(err.message || 'Unable to load courses.');
     } finally {
-      setIsLoading(false);
+      if (!silent) {
+        setIsLoading(false);
+      }
     }
   }, []);
 
@@ -64,12 +69,22 @@ export function useCourses() {
 
     const handleStorage = (event) => {
       if (!event.key || event.key === STORAGE_KEYS.COURSES) {
-        fetchCourses();
+        fetchCourses({ silent: true });
       }
     };
 
+    const handleLiveSync = () => {
+      fetchCourses({ silent: true });
+    };
+
     window.addEventListener('storage', handleStorage);
-    return () => window.removeEventListener('storage', handleStorage);
+    window.addEventListener('focus', handleLiveSync);
+    window.addEventListener(LIVE_SYNC_EVENT, handleLiveSync);
+    return () => {
+      window.removeEventListener('storage', handleStorage);
+      window.removeEventListener('focus', handleLiveSync);
+      window.removeEventListener(LIVE_SYNC_EVENT, handleLiveSync);
+    };
   }, [fetchCourses]);
 
   const createCourse = useCallback(async (payload, instructor) => {
