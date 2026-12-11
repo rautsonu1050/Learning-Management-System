@@ -16,7 +16,7 @@ function countLessons(course) {
 
 router.post('/register', async (req, res, next) => {
   try {
-    const { name, email, password, role } = req.body;
+    const { name, email, password } = req.body;
     if (!name || !email || !password) {
       res.status(400);
       throw new Error('Name, email, and password are required.');
@@ -29,13 +29,13 @@ router.post('/register', async (req, res, next) => {
       throw new Error('An account with this email already exists.');
     }
 
-    const validRole = role === 'instructor' ? 'instructor' : 'student';
+    // Public registration is strictly limited to student accounts
     const user = await User.create({
       name: name.trim(),
       email: normalizedEmail,
       password,
-      role: validRole,
-      title: validRole === 'instructor' ? 'Course Instructor' : 'Student',
+      role: 'student',
+      title: 'Student',
     });
 
     const token = signToken(user.id);
@@ -47,7 +47,7 @@ router.post('/register', async (req, res, next) => {
 
 router.post('/login', async (req, res, next) => {
   try {
-    const { email, password } = req.body;
+    const { email, password, portal = 'student' } = req.body;
     if (!email || !password) {
       res.status(400);
       throw new Error('Email and password are required.');
@@ -59,6 +59,16 @@ router.post('/login', async (req, res, next) => {
     if (!user || !(await user.comparePassword(password))) {
       res.status(401);
       throw new Error('Invalid email or password.');
+    }
+
+    if (portal !== 'instructor' && user.role === 'instructor') {
+      res.status(403);
+      throw new Error('Instructor login is disabled on the public student portal.');
+    }
+
+    if (portal === 'instructor' && user.role !== 'instructor') {
+      res.status(403);
+      throw new Error('Instructor credentials are required for this portal.');
     }
 
     const token = signToken(user.id);
