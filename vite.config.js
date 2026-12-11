@@ -17,11 +17,43 @@ export default defineConfig({
     port: 5173,
     open: true,
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          const normalized = id.replace(/\\/g, '/');
+          if (!normalized.includes('node_modules')) return undefined;
+
+          if (
+            normalized.includes('node_modules/recharts') ||
+            normalized.includes('node_modules/d3-') ||
+            normalized.includes('node_modules/victory-')
+          ) {
+            return 'vendor-charts';
+          }
+          if (normalized.includes('node_modules/lucide-react')) {
+            return 'vendor-icons';
+          }
+          if (normalized.includes('node_modules/qrcode')) {
+            return 'vendor-qr';
+          }
+          return 'vendor';
+        },
+      },
+    },
+  },
   test: {
     globals: true,
     environment: 'jsdom',
     setupFiles: './tests/setup.js',
-    include: ['tests/unit/**/*.test.{js,jsx}', 'tests/component/**/*.test.{js,jsx}', 'tests/integration/**/*.test.{js,jsx}'],
+    env: {
+      VITE_USE_MOCK_DATA: 'true',
+    },
+    include: [
+      'tests/unit/**/*.test.{js,jsx}',
+      'tests/component/**/*.test.{js,jsx}',
+      'tests/integration/**/*.test.{js,jsx}',
+    ],
     exclude: ['tests/e2e/**', 'node_modules/**'],
   },
 });
