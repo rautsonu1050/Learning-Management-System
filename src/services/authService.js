@@ -5,15 +5,6 @@ const USE_MOCK = import.meta.env.VITE_USE_MOCK_DATA !== 'false';
 
 export const DEMO_ACCOUNTS = Object.freeze([
   {
-    id: 'inst-1',
-    name: 'Dr. Sarah Jenkins',
-    email: 'instructor@edulearn.com',
-    password: 'Password@123',
-    role: USER_ROLES.INSTRUCTOR,
-    title: 'Senior Full-Stack Instructor',
-    bio: 'Teaching modern web architecture, React, and scalable cloud systems.',
-  },
-  {
     id: 'stud-1',
     name: 'Alex Rivera',
     email: 'student@edulearn.com',
@@ -67,11 +58,11 @@ async function apiRequest(endpoint, options = {}) {
 }
 
 export const authService = {
-  async login({ email, password }) {
+  async login({ email, password, portal = USER_ROLES.STUDENT }) {
     if (!USE_MOCK) {
       const data = await apiRequest('/auth/login', {
         method: 'POST',
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email, password, portal }),
       });
       localStorage.setItem(STORAGE_KEYS.AUTH_TOKEN, data.token);
       localStorage.setItem(STORAGE_KEYS.AUTH_USER, JSON.stringify(data.user));
@@ -88,17 +79,30 @@ export const authService = {
       throw new Error('Invalid email or password. Please check your credentials and try again.');
     }
 
+    if (portal !== USER_ROLES.INSTRUCTOR && matchedUser.role === USER_ROLES.INSTRUCTOR) {
+      throw new Error('Instructor login is disabled on the public student portal.');
+    }
+
+    if (portal === USER_ROLES.INSTRUCTOR && matchedUser.role !== USER_ROLES.INSTRUCTOR) {
+      throw new Error('Instructor credentials are required for this portal.');
+    }
+
     const safeUser = sanitizeUser(matchedUser);
     localStorage.setItem(STORAGE_KEYS.AUTH_TOKEN, `demo-token-${safeUser.id}`);
     localStorage.setItem(STORAGE_KEYS.AUTH_USER, JSON.stringify(safeUser));
     return safeUser;
   },
 
-  async register({ name, email, password, role = USER_ROLES.STUDENT }) {
+  async register({ name, email, password }) {
     if (!USE_MOCK) {
       const data = await apiRequest('/auth/register', {
         method: 'POST',
-        body: JSON.stringify({ name, email, password, role }),
+        body: JSON.stringify({
+          name,
+          email,
+          password,
+          role: USER_ROLES.STUDENT,
+        }),
       });
       localStorage.setItem(STORAGE_KEYS.AUTH_TOKEN, data.token);
       localStorage.setItem(STORAGE_KEYS.AUTH_USER, JSON.stringify(data.user));
@@ -112,16 +116,13 @@ export const authService = {
       throw new Error('An account with this email already exists.');
     }
 
-    const validRole =
-      role === USER_ROLES.INSTRUCTOR ? USER_ROLES.INSTRUCTOR : USER_ROLES.STUDENT;
-
     const newUser = {
-      id: `${validRole === USER_ROLES.INSTRUCTOR ? 'inst' : 'stud'}-${Date.now()}`,
+      id: `stud-${Date.now()}`,
       name: name.trim(),
       email: normalizedEmail,
       password,
-      role: validRole,
-      title: validRole === USER_ROLES.INSTRUCTOR ? 'Course Instructor' : 'Student',
+      role: USER_ROLES.STUDENT,
+      title: 'Student',
       bio: '',
       createdAt: new Date().toISOString(),
     };
