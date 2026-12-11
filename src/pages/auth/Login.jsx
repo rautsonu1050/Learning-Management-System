@@ -15,7 +15,6 @@ import {
 } from 'lucide-react';
 import AuthInput from '@/components/auth/AuthInput';
 import AuthLayout from '@/components/auth/AuthLayout';
-import RoleSelector from '@/components/auth/RoleSelector';
 import useAuth from '@/hooks/useAuth';
 import { getRoleHomePath } from '@/routes/ProtectedRoute';
 import { DEMO_ACCOUNTS } from '@/services/authService';
@@ -52,13 +51,15 @@ function GoogleIcon() {
   );
 }
 
-export default function Login() {
+export default function Login({ portal = USER_ROLES.STUDENT }) {
   const { login, isAuthenticated, user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const isInstructorPortal = portal === USER_ROLES.INSTRUCTOR;
 
-  const savedEmail = localStorage.getItem(REMEMBER_EMAIL_KEY) || '';
-  const [selectedRole, setSelectedRole] = useState(USER_ROLES.STUDENT);
+  const savedEmail = isInstructorPortal
+    ? ''
+    : localStorage.getItem(REMEMBER_EMAIL_KEY) || '';
   const [rememberMe, setRememberMe] = useState(Boolean(savedEmail));
   const [authError, setAuthError] = useState('');
   const [infoNotice, setInfoNotice] = useState('');
@@ -86,13 +87,15 @@ export default function Login() {
     setAuthError('');
     setInfoNotice('');
     try {
-      if (rememberMe) {
-        localStorage.setItem(REMEMBER_EMAIL_KEY, formData.email.trim());
-      } else {
-        localStorage.removeItem(REMEMBER_EMAIL_KEY);
+      if (!isInstructorPortal) {
+        if (rememberMe) {
+          localStorage.setItem(REMEMBER_EMAIL_KEY, formData.email.trim());
+        } else {
+          localStorage.removeItem(REMEMBER_EMAIL_KEY);
+        }
       }
 
-      const loggedInUser = await login(formData);
+      const loggedInUser = await login({ ...formData, portal });
       const target = location.state?.from?.pathname || getRoleHomePath(loggedInUser.role);
       navigate(target, { replace: true });
     } catch (error) {
@@ -103,7 +106,6 @@ export default function Login() {
   const handleDemoFill = (account) => {
     setAuthError('');
     setInfoNotice('');
-    setSelectedRole(account.role);
     setValue('email', account.email, { shouldValidate: true });
     setValue('password', account.password, { shouldValidate: true });
   };
@@ -117,8 +119,12 @@ export default function Login() {
       description="Continue your learning journey and achieve your goals with us."
       features={LOGIN_FEATURES}
       cardIcon={Lock}
-      cardTitle="Login to Your Account"
-      cardSubtitle="Welcome back! Please login to continue."
+      cardTitle={isInstructorPortal ? 'Instructor Portal' : 'Login to Your Account'}
+      cardSubtitle={
+        isInstructorPortal
+          ? 'Authorized instructor sign in only.'
+          : 'Welcome back! Please login to continue.'
+      }
     >
       {authError && (
         <div
@@ -141,8 +147,6 @@ export default function Login() {
       )}
 
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
-        <RoleSelector value={selectedRole} onChange={setSelectedRole} />
-
         <AuthInput
           label="Email address"
           type="email"
@@ -175,29 +179,31 @@ export default function Login() {
           })}
         />
 
-        <div className="flex items-center justify-between text-xs">
-          <label className="inline-flex cursor-pointer items-center gap-2 text-[#CBD5E1]">
-            <input
-              type="checkbox"
-              checked={rememberMe}
-              onChange={(e) => setRememberMe(e.target.checked)}
-              className="h-4 w-4 rounded border-white/25 bg-white/5 accent-[#7C3AED]"
-            />
-            <span>Remember me</span>
-          </label>
+        {!isInstructorPortal && (
+          <div className="flex items-center justify-between text-xs">
+            <label className="inline-flex cursor-pointer items-center gap-2 text-[#CBD5E1]">
+              <input
+                type="checkbox"
+                checked={rememberMe}
+                onChange={(e) => setRememberMe(e.target.checked)}
+                className="h-4 w-4 rounded border-white/25 bg-white/5 accent-[#7C3AED]"
+              />
+              <span>Remember me</span>
+            </label>
 
-          <button
-            type="button"
-            onClick={() =>
-              setInfoNotice(
-                'Password reset emails are not enabled yet. Contact your administrator or use demo credentials below.'
-              )
-            }
-            className="font-medium text-[#A78BFA] transition-colors hover:text-[#C4B5FD] hover:underline"
-          >
-            Forgot password?
-          </button>
-        </div>
+            <button
+              type="button"
+              onClick={() =>
+                setInfoNotice(
+                  'Password reset emails are not enabled yet. Contact your administrator or use demo student credentials below.'
+                )
+              }
+              className="font-medium text-[#A78BFA] transition-colors hover:text-[#C4B5FD] hover:underline"
+            >
+              Forgot password?
+            </button>
+          </div>
+        )}
 
         <button
           type="submit"
@@ -218,44 +224,47 @@ export default function Login() {
         </button>
       </form>
 
-      {/* Divider */}
-      <div className="my-5 flex items-center gap-3 text-[11px] font-medium uppercase tracking-wider text-[#64748B]">
-        <span className="h-px flex-1 bg-white/10" aria-hidden="true" />
-        <span>OR</span>
-        <span className="h-px flex-1 bg-white/10" aria-hidden="true" />
-      </div>
+      {!isInstructorPortal && (
+        <>
+          {/* Divider */}
+          <div className="my-5 flex items-center gap-3 text-[11px] font-medium uppercase tracking-wider text-[#64748B]">
+            <span className="h-px flex-1 bg-white/10" aria-hidden="true" />
+            <span>OR</span>
+            <span className="h-px flex-1 bg-white/10" aria-hidden="true" />
+          </div>
 
-      {/* Google OAuth Button (Honest backend readiness handler) */}
-      <button
-        type="button"
-        onClick={() =>
-          setInfoNotice(
-            'Google OAuth is ready for backend OAuth client credentials. Sign in with email & password or use Demo Quick Fill below.'
-          )
-        }
-        className="inline-flex h-11 w-full items-center justify-center gap-2.5 rounded-[12px] border border-white/15 bg-white/[0.04] text-sm font-medium text-white transition-colors hover:border-white/25 hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#818CF8]"
-      >
-        <GoogleIcon />
-        <span>Continue with Google</span>
-      </button>
+          {/* Google OAuth Button (Honest backend readiness handler) */}
+          <button
+            type="button"
+            onClick={() =>
+              setInfoNotice(
+                'Google OAuth is ready for backend OAuth client credentials. Sign in with email & password or use Demo Quick Fill below.'
+              )
+            }
+            className="inline-flex h-11 w-full items-center justify-center gap-2.5 rounded-[12px] border border-white/15 bg-white/[0.04] text-sm font-medium text-white transition-colors hover:border-white/25 hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#818CF8]"
+          >
+            <GoogleIcon />
+            <span>Continue with Google</span>
+          </button>
 
-      {/* Demo Quick-Fill Credentials */}
-      <div className="mt-5 border-t border-white/10 pt-4">
+                {/* Demo Quick-Fill Credentials */}
+      <div className="mt-5 border-t border-white/10 pt-4 text-center">
         <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
           Demo Quick Fill
         </p>
-        <div className="grid grid-cols-2 gap-2">
-          {DEMO_ACCOUNTS.map((account) => (
+
+        <div className="flex justify-center">
+          {DEMO_ACCOUNTS.filter(
+            (account) => account.role === USER_ROLES.STUDENT
+          ).map((account) => (
             <button
               key={account.id}
               type="button"
               onClick={() => handleDemoFill(account)}
-              className="rounded-[10px] border border-white/10 bg-white/[0.03] px-2.5 py-2 text-left transition-colors hover:border-[#818CF8]/50 hover:bg-white/[0.07]"
+              className="w-full max-w-[240px] rounded-[10px] border border-white/10 bg-white/[0.03] px-4 py-2 text-center transition-colors hover:border-[#818CF8]/50 hover:bg-white/[0.07]"
             >
               <span className="block text-[11px] font-semibold text-white">
-                {account.role === USER_ROLES.INSTRUCTOR
-                  ? 'Demo Instructor'
-                  : 'Demo Student'}
+                Demo Student
               </span>
               <span className="block truncate text-[10px] text-[#94A3B8]">
                 {account.email}
@@ -265,15 +274,17 @@ export default function Login() {
         </div>
       </div>
 
-      <p className="mt-5 text-center text-xs text-[#94A3B8]">
-        Don&apos;t have an account?{' '}
-        <Link
-          to="/register"
-          className="font-semibold text-[#A78BFA] hover:text-[#C4B5FD] hover:underline"
-        >
-          Create an account
-        </Link>
-      </p>
+          <p className="mt-5 text-center text-xs text-[#94A3B8]">
+            Don&apos;t have an account?{' '}
+            <Link
+              to="/register"
+              className="font-semibold text-[#A78BFA] hover:text-[#C4B5FD] hover:underline"
+            >
+              Create an account
+            </Link>
+          </p>
+        </>
+      )}
     </AuthLayout>
   );
 }
