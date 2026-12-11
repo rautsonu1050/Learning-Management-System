@@ -66,6 +66,7 @@ export default function AppRoutes() {
     <Routes>
       <Route path="/" element={<LandingPage />} />
       <Route path="/login" element={<Login />} />
+      <Route path="/instructor-access" element={<Login portal={USER_ROLES.INSTRUCTOR} />} />
       <Route path="/register" element={<Register />} />
       <Route path="/verify" element={<VerifyCertificate />} />
 
