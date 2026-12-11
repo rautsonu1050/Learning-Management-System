@@ -18,7 +18,10 @@ import Reviews from '@/pages/instructor/Reviews';
 import InstructorSettings from '@/pages/instructor/Settings';
 import StudentDetails from '@/pages/instructor/StudentDetails';
 import Students from '@/pages/instructor/Students';
+import LandingPage from '@/pages/public/LandingPage';
+import VerifyCertificate from '@/pages/public/VerifyCertificate';
 import BrowseCourses from '@/pages/student/BrowseCourses';
+import Certificates from '@/pages/student/Certificates';
 import MyLearning from '@/pages/student/MyLearning';
 import MyProgress from '@/pages/student/MyProgress';
 import ProfileSettings from '@/pages/student/ProfileSettings';
@@ -33,17 +36,9 @@ import VideoLesson from '@/pages/student/VideoLesson';
 import ProtectedRoute, { getRoleHomePath } from '@/routes/ProtectedRoute';
 import { USER_ROLES } from '@/utils/constants';
 
-function RootRedirect() {
-  const { isAuthenticated, user } = useAuth();
-  if (!isAuthenticated || !user) {
-    return <Navigate to="/login" replace />;
-  }
-  return <Navigate to={getRoleHomePath(user.role)} replace />;
-}
-
 function NotFoundPage() {
   const { isAuthenticated, user } = useAuth();
-  const homePath = isAuthenticated && user ? getRoleHomePath(user.role) : '/login';
+  const homePath = isAuthenticated && user ? getRoleHomePath(user.role) : '/';
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -56,9 +51,9 @@ function NotFoundPage() {
         <div className="pt-2">
           <Link
             to={homePath}
-            className="inline-flex min-h-[42px] items-center justify-center rounded-[10px] bg-primary px-5 py-2 text-sm font-medium text-white transition-colors duration-150 hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-[10px] bg-primary px-5 py-2 text-sm font-semibold text-white transition-colors duration-150 hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
-            Go to {isAuthenticated ? 'Dashboard' : 'Login'}
+            Go to {isAuthenticated ? 'Dashboard' : 'Home'}
           </Link>
         </div>
       </section>
@@ -69,9 +64,10 @@ function NotFoundPage() {
 export default function AppRoutes() {
   return (
     <Routes>
-      <Route path="/" element={<RootRedirect />} />
+      <Route path="/" element={<LandingPage />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
+      <Route path="/verify" element={<VerifyCertificate />} />
 
       {/* Instructor Protected Routes */}
       <Route element={<ProtectedRoute allowedRoles={[USER_ROLES.INSTRUCTOR]} />}>
@@ -85,6 +81,7 @@ export default function AppRoutes() {
         <Route path="/instructor/students/:studentId" element={<StudentDetails />} />
         <Route path="/instructor/quizzes" element={<Quizzes />} />
         <Route path="/instructor/quizzes/create" element={<CreateQuiz />} />
+        <Route path="/instructor/quizzes/:quizId/edit" element={<CreateQuiz />} />
         <Route path="/instructor/assignments" element={<Assignments />} />
         <Route path="/instructor/analytics" element={<Analytics />} />
         <Route path="/instructor/reviews" element={<Reviews />} />
@@ -111,6 +108,8 @@ export default function AppRoutes() {
         <Route path="/student/messages" element={<StudentMessages />} />
         <Route path="/student/my-learning" element={<MyLearning />} />
         <Route path="/student/progress" element={<MyProgress />} />
+        <Route path="/student/certificates" element={<Certificates />} />
+        <Route path="/student/certificates/:courseId" element={<Certificates />} />
         <Route path="/student/settings" element={<ProfileSettings />} />
         <Route
           path="/student/*"
