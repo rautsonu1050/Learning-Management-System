@@ -1,54 +1,1025 @@
 export const coursesData = [
   {
-    title: 'React 19 & Modern Frontend Architecture',
+    title: 'HTML5 & CSS3 – Complete Beginner Course',
     category: 'Web Development',
-    level: 'Intermediate',
-    price: 79,
-    duration: '14h 20m',
-    rating: 4.9,
-    reviewsCount: 184,
-    enrolledCount: 412,
-    completionRate: 84,
+    level: 'Beginner',
+    price: 49,
+    duration: '6h 31m',
+    rating: 4.7,
+    reviewsCount: 186,
+    enrolledCount: 520,
+    completionRate: 82,
     status: 'published',
-    thumbnail:
-      'https://images.unsplash.com/photo-1633356122544-f134324a6cee?auto=format&fit=crop&w=800&q=80',
-    description:
-      'Master React 19 hooks, context optimization, routing patterns, and scalable folder architecture with production-ready labs.',
+    thumbnail: 'https://i.ytimg.com/vi/kX3TfdUqpuU/maxresdefault.jpg',
+    description: 'Build accessible web pages from scratch using semantic HTML, modern CSS, layouts, forms, and responsive design.',
     modules: [
       {
-        title: 'Module 1: Modern React Foundations',
+        title: 'Module 1: HTML Foundations',
         lessons: [
           {
-            title: 'React 19 Rendering & Concurrent Features',
-            duration: '18:40',
-            videoUrl:
-              'https://youtu.be/YoleJYqC5kg',
-            resourceName: 'React-19-Cheat-Sheet.pdf',
-            summary:
-              'Understand automatic batching, transitions, and clean component boundaries.',
+            title: 'Create Accessible Page Structure',
+            duration: '24:38',
+            videoUrl: 'https://youtu.be/kX3TfdUqpuU',
+            resourceName: 'HTML-Foundations.pdf',
+            summary: 'Learn semantic HTML elements, headings, links, images, and accessible page structure.',
           },
           {
-            title: 'Memoized Context & Custom Hooks',
-            duration: '22:15',
-            videoUrl:
-              'https://youtu.be/CgkZ7MvWUAA',
-            resourceName: 'Context-Patterns-Starter.zip',
-            summary:
-              'Avoid unnecessary re-renders by splitting context providers and memoizing values.',
+            title: 'HTML Forms, Inputs and Tables',
+            duration: '45:19',
+            videoUrl: 'https://youtu.be/frAGrGN00OA',
+            resourceName: 'HTML-Forms.pdf',
+            summary: 'Build accessible HTML forms, labels, input validation, and structured tables.',
           },
         ],
       },
       {
-        title: 'Module 2: Routing & Testing',
+        title: 'Module 2: Modern CSS and Layouts',
         lessons: [
           {
-            title: 'Role-Based Protected Routes with React Router',
-            duration: '19:05',
-            videoUrl:
-              'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4',
-            resourceName: 'Route-Guard-Guide.pdf',
-            summary:
-              'Implement clean role guards and redirect flows for multi-role SaaS apps.',
+            title: 'CSS Box Model, Colors and Typography',
+            duration: '8:22',
+            videoUrl: 'https://youtu.be/rIO5326FgPE',
+            resourceName: 'CSS-Fundamentals.pdf',
+            summary: 'Style pages using CSS selectors, the box model, colors, fonts, and spacing.',
+          },
+          {
+            title: 'Flexbox and CSS Grid Layouts',
+            duration: '8:01',
+            videoUrl: 'https://youtu.be/aEj6k-gi9-s',
+            resourceName: 'CSS-Flexbox-Grid.pdf',
+            summary: 'Create modern two-dimensional and flexible page layouts with Flexbox and CSS Grid.',
+          },
+        ],
+      },
+      {
+        title: 'Module 3: Responsive Web Design',
+        lessons: [
+          {
+            title: 'Media Queries and Responsive Units',
+            duration: '9:44',
+            videoUrl: 'https://youtu.be/K24lUqcT0Ms',
+            resourceName: 'Responsive-CSS.pdf',
+            summary: 'Adapt page layouts across mobile, tablet, and desktop viewports using media queries.',
+          },
+          {
+            title: 'Build a Complete HTML5 & CSS3 Project',
+            duration: '38:27',
+            videoUrl: 'https://youtu.be/ZdJSHEczi_0',
+            resourceName: 'HTML-CSS-Project.pdf',
+            summary: 'Combine semantic HTML and modern CSS to build a complete responsive web page.',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    title: 'JavaScript – From Basics to Advanced',
+    category: 'Web Development',
+    level: 'Beginner',
+    price: 69,
+    duration: '22h 15m',
+    rating: 4.9,
+    reviewsCount: 245,
+    enrolledCount: 780,
+    completionRate: 76,
+    status: 'published',
+    thumbnail: 'https://i.ytimg.com/vi/C95cMXD-Fp8/maxresdefault.jpg',
+    description: 'Learn modern JavaScript fundamentals, DOM manipulation, asynchronous programming, and practical application development.',
+    modules: [
+      {
+        title: 'Module 1: JavaScript Fundamentals',
+        lessons: [
+          {
+            title: 'Variables, Data Types and Expressions',
+            duration: '19:24',
+            videoUrl: 'https://youtu.be/C95cMXD-Fp8',
+            resourceName: 'JavaScript-Basics.pdf',
+            summary: 'Learn variables, data types, operators, and JavaScript expressions.',
+          },
+          {
+            title: 'Functions, Arrays and Objects',
+            duration: '10:01',
+            videoUrl: 'https://youtu.be/w9078dAjcrY',
+            resourceName: 'JavaScript-Functions-Objects.pdf',
+            summary: 'Write reusable functions and work with arrays, objects, and array methods.',
+          },
+        ],
+      },
+      {
+        title: 'Module 2: DOM Manipulation and Events',
+        lessons: [
+          {
+            title: 'DOM Selection and Dynamic Updates',
+            duration: '39:01',
+            videoUrl: 'https://youtu.be/0ik6X4DJKCc',
+            resourceName: 'JavaScript-DOM.pdf',
+            summary: 'Select, update, create, and remove HTML elements dynamically using the DOM API.',
+          },
+          {
+            title: 'Event Handling and Interactive Web UI',
+            duration: '18:03',
+            videoUrl: 'https://youtu.be/XF1_MlZ5l6M',
+            resourceName: 'JavaScript-Events.pdf',
+            summary: 'Handle clicks, keyboard input, form submissions, and event delegation in JavaScript.',
+          },
+        ],
+      },
+      {
+        title: 'Module 3: Asynchronous JavaScript and Projects',
+        lessons: [
+          {
+            title: 'Promises, Async/Await and Fetch API',
+            duration: '1:05:05',
+            videoUrl: 'https://youtu.be/VmQ6dHvnKIM',
+            resourceName: 'JavaScript-Async.pdf',
+            summary: 'Master promises, async/await syntax, error handling, and fetching API data.',
+          },
+          {
+            title: 'Build a Practical JavaScript Application',
+            duration: '48:17',
+            videoUrl: 'https://youtu.be/W6NZfCO5SIk',
+            resourceName: 'JavaScript-Project.pdf',
+            summary: 'Apply modern JavaScript, DOM manipulation, and APIs to build a complete interactive app.',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    title: 'Responsive Web Design with Tailwind CSS',
+    category: 'Web Development',
+    level: 'Beginner',
+    price: 59,
+    duration: '9h 45m',
+    rating: 4.8,
+    reviewsCount: 132,
+    enrolledCount: 318,
+    completionRate: 79,
+    status: 'published',
+    thumbnail: 'https://i.ytimg.com/vi/5d6xmIG-iIA/maxresdefault.jpg',
+    description: 'Create mobile-first interfaces with utility classes, reusable components, responsive breakpoints, and accessible design patterns.',
+    modules: [
+      {
+        title: 'Module 1: Tailwind CSS Setup',
+        lessons: [
+          {
+            title: 'Install and Configure Tailwind CSS',
+            duration: '31:50',
+            videoUrl: 'https://youtu.be/5d6xmIG-iIA',
+            resourceName: 'Tailwind-Setup.pdf',
+            summary: 'Configure Tailwind CSS in a project and understand its utility-first approach.',
+          },
+          {
+            title: 'Spacing, Colors and Typography',
+            duration: '8:43',
+            videoUrl: 'https://youtu.be/w0KZhi3DD-0',
+            resourceName: 'Tailwind-Utilities.pdf',
+            summary: 'Create attractive interfaces using spacing, colors, typography, and utility classes.',
+          },
+        ],
+      },
+      {
+        title: 'Module 2: Responsive Layouts',
+        lessons: [
+          {
+            title: 'Responsive Grids and Navigation',
+            duration: '18:13',
+            videoUrl: 'https://youtu.be/vYowvsUiChs',
+            resourceName: 'Tailwind-Responsive.pdf',
+            summary: 'Build responsive grids, navigation bars, and page layouts.',
+          },
+          {
+            title: 'Hover, Focus and Interactive States',
+            duration: '7:01',
+            videoUrl: 'https://youtu.be/5_BPDve5-3M',
+            resourceName: 'Tailwind-States.pdf',
+            summary: 'Style hover, focus, active, and disabled states using Tailwind CSS.',
+          },
+        ],
+      },
+      {
+        title: 'Module 3: Reusable UI Project',
+        lessons: [
+          {
+            title: 'Create Reusable Components',
+            duration: '12:56',
+            videoUrl: 'https://youtu.be/pfaSUYaSgRo',
+            resourceName: 'Reusable-Components.pdf',
+            summary: 'Create reusable buttons, cards, navigation, and page sections.',
+          },
+          {
+            title: 'Build a Responsive Dashboard',
+            duration: '34:28',
+            videoUrl: 'https://youtu.be/rbSPe1tJowY',
+            resourceName: 'Dashboard-Project.pdf',
+            summary: 'Build a complete responsive dashboard using Tailwind CSS.',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    title: 'React.js – Complete Frontend Development',
+    category: 'Web Development',
+    level: 'Intermediate',
+    price: 89,
+    duration: '18h 10m',
+    rating: 4.9,
+    reviewsCount: 312,
+    enrolledCount: 940,
+    completionRate: 84,
+    status: 'published',
+    thumbnail: 'https://i.ytimg.com/vi/CgkZ7MvWUAA/maxresdefault.jpg',
+    description: 'Build interactive frontend applications with React components, props, state, hooks, routing, and API integration.',
+    modules: [
+      {
+        title: 'Module 1: React Foundations',
+        lessons: [
+          {
+            title: 'React Components and JSX',
+            duration: '4:43:02',
+            videoUrl: 'https://youtu.be/CgkZ7MvWUAA',
+            resourceName: 'React-Components.pdf',
+            summary: 'Understand React, JSX, functional components, and component rendering.',
+          },
+          {
+            title: 'Props and Component Reusability',
+            duration: '8:56',
+            videoUrl: 'https://youtu.be/PHaECbrKgs0',
+            resourceName: 'React-Props.pdf',
+            summary: 'Pass data between components using props and create reusable UI components.',
+          },
+        ],
+      },
+      {
+        title: 'Module 2: React Hooks and State',
+        lessons: [
+          {
+            title: 'useState and Event Handling',
+            duration: '7:36',
+            videoUrl: 'https://youtu.be/Znqv84xi8Vs',
+            resourceName: 'React-useState.pdf',
+            summary: 'Manage component state and handle user interactions using useState.',
+          },
+          {
+            title: 'useEffect and API Integration',
+            duration: '19:51',
+            videoUrl: 'https://youtu.be/L-1sP3Ljhsg',
+            resourceName: 'React-useEffect.pdf',
+            summary: 'Work with side effects, fetch API data, and manage component lifecycle behavior.',
+          },
+        ],
+      },
+      {
+        title: 'Module 3: Routing and Projects',
+        lessons: [
+          {
+            title: 'React Router and Navigation',
+            duration: '9:26',
+            videoUrl: 'https://youtu.be/P5xgsRIKJjo',
+            resourceName: 'React-Router.pdf',
+            summary: 'Create multi-page applications using React Router and dynamic routes.',
+          },
+          {
+            title: 'Build and Deploy a React Project',
+            duration: '6:46',
+            videoUrl: 'https://youtu.be/hAuyNf0Uk-w',
+            resourceName: 'React-Project.pdf',
+            summary: 'Build a complete React application and prepare it for deployment.',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    title: 'Node.js & Express.js – Backend Development',
+    category: 'Web Development',
+    level: 'Intermediate',
+    price: 79,
+    duration: '15h 30m',
+    rating: 4.8,
+    reviewsCount: 204,
+    enrolledCount: 610,
+    completionRate: 73,
+    status: 'published',
+    thumbnail: 'https://i.ytimg.com/vi/KOutPbKc9UM/maxresdefault.jpg',
+    description: 'Develop REST APIs using Node.js and Express, with middleware, validation, authentication, and database integration.',
+    modules: [
+      {
+        title: 'Module 1: Node.js Foundations',
+        lessons: [
+          {
+            title: 'Node.js Runtime and Architecture',
+            duration: '2:26:22',
+            videoUrl: 'https://youtu.be/KOutPbKc9UM',
+            resourceName: 'NodeJS-Foundations.pdf',
+            summary: 'Understand Node.js architecture, runtime, event loop, and server-side JavaScript.',
+          },
+          {
+            title: 'NPM, Modules and Environment Variables',
+            duration: '23:23',
+            videoUrl: 'https://youtu.be/oGO_-DWTmKA',
+            resourceName: 'NodeJS-NPM.pdf',
+            summary: 'Use npm packages, modules, package.json, and environment variables.',
+          },
+        ],
+      },
+      {
+        title: 'Module 2: Express.js and REST APIs',
+        lessons: [
+          {
+            title: 'Build REST API Endpoints',
+            duration: '58:40',
+            videoUrl: 'https://youtu.be/pKd0Rpw7O48',
+            resourceName: 'Express-REST-API.pdf',
+            summary: 'Create REST API routes and handle HTTP methods and requests.',
+          },
+          {
+            title: 'Middleware and Request Validation',
+            duration: '59:57',
+            videoUrl: 'https://youtu.be/hyc-7w3pee8',
+            resourceName: 'Express-Middleware.pdf',
+            summary: 'Use middleware, validate incoming requests, and handle errors.',
+          },
+        ],
+      },
+      {
+        title: 'Module 3: Authentication and Database',
+        lessons: [
+          {
+            title: 'Database Integration',
+            duration: '52:35',
+            videoUrl: 'https://youtu.be/eYVGoXPq2RA',
+            resourceName: 'NodeJS-Database.pdf',
+            summary: 'Connect a backend application to a database and perform CRUD operations.',
+          },
+          {
+            title: 'Authentication and Authorization',
+            duration: '1:35:56',
+            videoUrl: 'https://youtu.be/A95rliroC8Q',
+            resourceName: 'NodeJS-Authentication.pdf',
+            summary: 'Implement secure authentication, password hashing, and protected API routes.',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    title: 'Full Stack Development with MERN Stack',
+    category: 'Web Development',
+    level: 'Advanced',
+    price: 129,
+    duration: '26h 40m',
+    rating: 4.9,
+    reviewsCount: 428,
+    enrolledCount: 1250,
+    completionRate: 68,
+    status: 'published',
+    thumbnail: 'https://i.ytimg.com/vi/98BzS5Oz5E4/maxresdefault.jpg',
+    description: 'Build a complete full-stack application using MongoDB, Express, React, and Node.js with authentication and deployment.',
+    modules: [
+      {
+        title: 'Module 1: MERN Architecture and Backend',
+        lessons: [
+          {
+            title: 'Introduction to MERN Stack',
+            duration: '7:05',
+            videoUrl: 'https://youtu.be/98BzS5Oz5E4',
+            resourceName: 'MERN-Architecture.pdf',
+            summary: 'Understand MongoDB, Express, React, and Node.js and how they work together.',
+          },
+          {
+            title: 'Build Backend APIs and Database Models',
+            duration: '57:34',
+            videoUrl: 'https://youtu.be/-0exw-9YJBo',
+            resourceName: 'MERN-Backend.pdf',
+            summary: 'Create backend routes, controllers, and MongoDB models for a full-stack application.',
+          },
+        ],
+      },
+      {
+        title: 'Module 2: React Frontend and Authentication',
+        lessons: [
+          {
+            title: 'Build the React Frontend',
+            duration: '1:47:02',
+            videoUrl: 'https://youtu.be/7CqJlxBYj-M',
+            resourceName: 'MERN-Frontend.pdf',
+            summary: 'Create reusable React components, pages, forms, and application layouts.',
+          },
+          {
+            title: 'Authentication and API Integration',
+            duration: '52:29',
+            videoUrl: 'https://youtu.be/enopDSs3DRw',
+            resourceName: 'MERN-Authentication.pdf',
+            summary: 'Connect frontend and backend APIs and implement protected user authentication.',
+          },
+        ],
+      },
+      {
+        title: 'Module 3: Testing and Deployment',
+        lessons: [
+          {
+            title: 'Testing Full Stack Applications',
+            duration: '21:28',
+            videoUrl: 'https://youtu.be/JBSUgDxICg8',
+            resourceName: 'MERN-Testing.pdf',
+            summary: 'Test API endpoints and important frontend and backend workflows.',
+          },
+          {
+            title: 'Deploy a Complete MERN Application',
+            duration: '17:52',
+            videoUrl: 'https://youtu.be/uGH7M2NEu3Q',
+            resourceName: 'MERN-Deployment.pdf',
+            summary: 'Configure production settings and deploy a complete MERN stack application.',
+          },
+        ],
+      },
+    ],
+  },
+
+  // Data Science
+  {
+    title: 'Python Programming for Beginners',
+    category: 'Data Science',
+    level: 'Beginner',
+    price: 49,
+    duration: '10h 15m',
+    rating: 4.8,
+    reviewsCount: 221,
+    enrolledCount: 690,
+    completionRate: 86,
+    status: 'published',
+    thumbnail: 'https://i.ytimg.com/vi/gCCVsvgR2KU/maxresdefault.jpg',
+    description: 'Learn Python syntax, control flow, functions, collections, files, and practical scripting through beginner-friendly exercises.',
+    modules: [
+      {
+        title: 'Module 1: Python Basics',
+        lessons: [
+          {
+            title: 'Python Variables and Data Types',
+            duration: '14:35',
+            videoUrl: 'https://youtu.be/gCCVsvgR2KU',
+            resourceName: 'Python-Basics.pdf',
+            summary: 'Learn Python syntax, variables, data types, strings, numbers, and boolean values.',
+          },
+          {
+            title: 'Python Operators and Expressions',
+            duration: '11:07',
+            videoUrl: 'https://youtu.be/v5MR5JnKcZI',
+            resourceName: 'Python-Operators.pdf',
+            summary: 'Understand arithmetic, comparison, logical, and assignment operators.',
+          },
+        ],
+      },
+      {
+        title: 'Module 2: Control Flow and Functions',
+        lessons: [
+          {
+            title: 'Conditional Statements and Loops',
+            duration: '14:19',
+            videoUrl: 'https://youtu.be/5-5Mf_L0UKw',
+            resourceName: 'Python-Control-Flow.pdf',
+            summary: 'Use if, elif, else, for loops, and while loops to control program execution.',
+          },
+          {
+            title: 'Functions and Python Collections',
+            duration: '21:09',
+            videoUrl: 'https://youtu.be/QswQA1lRIQY',
+            resourceName: 'Python-Functions.pdf',
+            summary: 'Create reusable functions and work with lists, tuples, sets, and dictionaries.',
+          },
+        ],
+      },
+      {
+        title: 'Module 3: Files and Mini Projects',
+        lessons: [
+          {
+            title: 'File Handling and Exception Handling',
+            duration: '15:59',
+            videoUrl: 'https://youtu.be/6SPDvPK38tw',
+            resourceName: 'Python-File-Handling.pdf',
+            summary: 'Read and write files and handle errors using Python exception handling.',
+          },
+          {
+            title: 'Build Python Automation Projects',
+            duration: '53:11',
+            videoUrl: 'https://youtu.be/Oz3W-LKfafE',
+            resourceName: 'Python-Projects.pdf',
+            summary: 'Apply Python fundamentals to create small automation and scripting projects.',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    title: 'SQL & Database Management',
+    category: 'Data Science',
+    level: 'Beginner',
+    price: 59,
+    duration: '9h 20m',
+    rating: 4.7,
+    reviewsCount: 174,
+    enrolledCount: 480,
+    completionRate: 81,
+    status: 'published',
+    thumbnail: 'https://i.ytimg.com/vi/WFX5azcMHFM/maxresdefault.jpg',
+    description: 'Query relational databases with SQL and understand tables, relationships, joins, constraints, and database design.',
+    modules: [
+      {
+        title: 'Module 1: Relational Database Basics',
+        lessons: [
+          {
+            title: 'Introduction to DBMS and RDBMS',
+            duration: '15:43',
+            videoUrl: 'https://youtu.be/WFX5azcMHFM',
+            resourceName: 'Database-Fundamentals.pdf',
+            summary: 'Understand databases, database management systems, relational databases, tables, and keys.',
+          },
+          {
+            title: 'SQL Data Types and Table Creation',
+            duration: '15:35',
+            videoUrl: 'https://youtu.be/LAP9-vu-KgU',
+            resourceName: 'SQL-Table-Creation.pdf',
+            summary: 'Learn SQL data types and create, modify, and delete database tables.',
+          },
+        ],
+      },
+      {
+        title: 'Module 2: SQL Queries and Joins',
+        lessons: [
+          {
+            title: 'SELECT, WHERE, ORDER BY and GROUP BY',
+            duration: '10:46',
+            videoUrl: 'https://youtu.be/zgYqUP_PhQo',
+            resourceName: 'SQL-Queries.pdf',
+            summary: 'Retrieve, filter, sort, and group records using SQL queries.',
+          },
+          {
+            title: 'SQL Joins and Aggregate Functions',
+            duration: '40:19',
+            videoUrl: 'https://youtu.be/aY7z4HcHm5M',
+            resourceName: 'SQL-Joins.pdf',
+            summary: 'Combine tables using joins and summarize records using aggregate functions.',
+          },
+        ],
+      },
+      {
+        title: 'Module 3: Database Design',
+        lessons: [
+          {
+            title: 'Database Normalization',
+            duration: '12:44',
+            videoUrl: 'https://youtu.be/ABwD8IYByfk',
+            resourceName: 'SQL-Normalization.pdf',
+            summary: 'Understand primary keys, foreign keys, relationships, and database normalization.',
+          },
+          {
+            title: 'Build a Database Management Project',
+            duration: '32:44',
+            videoUrl: 'https://youtu.be/QYd-RtK58VQ',
+            resourceName: 'SQL-Project.pdf',
+            summary: 'Design a relational database and build a practical SQL reporting project.',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    title: 'Data Analysis with NumPy, Pandas & Matplotlib',
+    category: 'Data Science',
+    level: 'Intermediate',
+    price: 79,
+    duration: '13h 50m',
+    rating: 4.8,
+    reviewsCount: 198,
+    enrolledCount: 560,
+    completionRate: 72,
+    status: 'published',
+    thumbnail: 'https://i.ytimg.com/vi/_d_Ka-ks2a0/maxresdefault.jpg',
+    description: 'Analyze datasets using Python arrays, DataFrames, data cleaning, exploratory analysis, and visual storytelling.',
+    modules: [
+      {
+        title: 'Module 1: NumPy Foundations',
+        lessons: [
+          {
+            title: 'Introduction to NumPy Arrays',
+            duration: '12:09',
+            videoUrl: 'https://youtu.be/_d_Ka-ks2a0',
+            resourceName: 'NumPy-Introduction.pdf',
+            summary: 'Learn NumPy arrays, array creation, indexing, slicing, and array dimensions.',
+          },
+          {
+            title: 'Array Operations and Calculations',
+            duration: '13:48',
+            videoUrl: 'https://youtu.be/a8aDcLk4vRc',
+            resourceName: 'NumPy-Operations.pdf',
+            summary: 'Perform mathematical operations, broadcasting, and vectorized calculations.',
+          },
+        ],
+      },
+      {
+        title: 'Module 2: Pandas Data Analysis',
+        lessons: [
+          {
+            title: 'Series and DataFrames',
+            duration: '33:35',
+            videoUrl: 'https://youtu.be/zmdjNSmRXF4',
+            resourceName: 'Pandas-DataFrames.pdf',
+            summary: 'Create, load, inspect, and manipulate datasets using Pandas Series and DataFrames.',
+          },
+          {
+            title: 'Data Cleaning and Transformation',
+            duration: '31:54',
+            videoUrl: 'https://youtu.be/KdmPHEnPJPs',
+            resourceName: 'Pandas-Data-Cleaning.pdf',
+            summary: 'Handle missing values, duplicates, inconsistent data, and data transformations.',
+          },
+        ],
+      },
+      {
+        title: 'Module 3: Data Visualization and Insights',
+        lessons: [
+          {
+            title: 'Data Visualization with Matplotlib',
+            duration: '22:01',
+            videoUrl: 'https://youtu.be/a9UrKTVEeZA',
+            resourceName: 'Matplotlib-Guide.pdf',
+            summary: 'Create bar charts, line charts, histograms, and other useful data visualizations.',
+          },
+          {
+            title: 'Real-World Data Analysis Project',
+            duration: '32:13',
+            videoUrl: 'https://youtu.be/Liv6eeb1VfE',
+            resourceName: 'Data-Analysis-Project.pdf',
+            summary: 'Analyze a real dataset and present meaningful findings through visualizations.',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    title: 'Statistics & Mathematics for Data Science',
+    category: 'Data Science',
+    level: 'Intermediate',
+    price: 69,
+    duration: '12h 10m',
+    rating: 4.7,
+    reviewsCount: 143,
+    enrolledCount: 390,
+    completionRate: 70,
+    status: 'published',
+    thumbnail: 'https://i.ytimg.com/vi/1dGZvM18Lt0/maxresdefault.jpg',
+    description: 'Understand descriptive statistics, probability, distributions, sampling, hypothesis testing, and linear algebra essentials for data work.',
+    modules: [
+      {
+        title: 'Module 1: Descriptive Statistics',
+        lessons: [
+          {
+            title: 'Mean, Median, Mode and Variance',
+            duration: '12:12',
+            videoUrl: 'https://youtu.be/1dGZvM18Lt0',
+            resourceName: 'Descriptive-Statistics.pdf',
+            summary: 'Calculate and interpret mean, median, mode, range, variance, and standard deviation.',
+          },
+          {
+            title: 'Data Distribution and Outlier Detection',
+            duration: '7:43',
+            videoUrl: 'https://youtu.be/oBREri10ZHk',
+            resourceName: 'Data-Distribution.pdf',
+            summary: 'Understand quartiles, IQR, distributions, and methods for identifying outliers.',
+          },
+        ],
+      },
+      {
+        title: 'Module 2: Probability and Distributions',
+        lessons: [
+          {
+            title: 'Probability Rules and Concepts',
+            duration: '11:02',
+            videoUrl: 'https://youtu.be/71oNiqPoKD8',
+            resourceName: 'Probability-Fundamentals.pdf',
+            summary: 'Learn probability rules, conditional probability, independent events, and Bayes theorem.',
+          },
+          {
+            title: 'Probability Distributions',
+            duration: '10:13',
+            videoUrl: 'https://youtu.be/bmdsROmXgGI',
+            resourceName: 'Probability-Distributions.pdf',
+            summary: 'Understand normal, binomial, and Poisson distributions with practical examples.',
+          },
+        ],
+      },
+      {
+        title: 'Module 3: Statistical Inference and Linear Algebra',
+        lessons: [
+          {
+            title: 'Hypothesis Testing and Confidence Intervals',
+            duration: '14:41',
+            videoUrl: 'https://youtu.be/0oc49DyA3hU',
+            resourceName: 'Hypothesis-Testing.pdf',
+            summary: 'Perform confidence interval calculations and hypothesis testing using statistical methods.',
+          },
+          {
+            title: 'Linear Algebra for Data Science',
+            duration: '31:20',
+            videoUrl: 'https://youtu.be/SioiFuMRiv4',
+            resourceName: 'Linear-Algebra.pdf',
+            summary: 'Understand vectors, matrices, matrix operations, and their applications in data science.',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    title: 'Machine Learning with Python',
+    category: 'Data Science',
+    level: 'Advanced',
+    price: 119,
+    duration: '21h 30m',
+    rating: 4.9,
+    reviewsCount: 286,
+    enrolledCount: 820,
+    completionRate: 65,
+    status: 'published',
+    thumbnail: 'https://i.ytimg.com/vi/ukzFI9rgwfU/maxresdefault.jpg',
+    description: 'Train and evaluate supervised and unsupervised machine-learning models with scikit-learn and practical datasets.',
+    modules: [
+      {
+        title: 'Module 1: Machine Learning Foundations',
+        lessons: [
+          {
+            title: 'Introduction to Machine Learning',
+            duration: '7:52',
+            videoUrl: 'https://youtu.be/ukzFI9rgwfU',
+            resourceName: 'ML-Introduction.pdf',
+            summary: 'Understand machine learning concepts, algorithms, workflows, and real-world applications.',
+          },
+          {
+            title: 'Data Preparation and Feature Engineering',
+            duration: '14:19',
+            videoUrl: 'https://youtu.be/xhB-dmKmzRk',
+            resourceName: 'ML-Data-Preparation.pdf',
+            summary: 'Prepare datasets, handle missing values, encode features, and split training and testing data.',
+          },
+        ],
+      },
+      {
+        title: 'Module 2: Supervised Learning',
+        lessons: [
+          {
+            title: 'Regression and Classification Algorithms',
+            duration: '49:43',
+            videoUrl: 'https://youtu.be/7eh4d6sabA0',
+            resourceName: 'Supervised-Learning.pdf',
+            summary: 'Train regression and classification models using practical datasets and scikit-learn.',
+          },
+          {
+            title: 'Model Evaluation and Optimization',
+            duration: '11:46',
+            videoUrl: 'https://youtu.be/2osIZ-dSPGE',
+            resourceName: 'ML-Model-Evaluation.pdf',
+            summary: 'Evaluate models using accuracy, precision, recall, F1 score, and suitable metrics.',
+          },
+        ],
+      },
+      {
+        title: 'Module 3: Unsupervised Learning and Projects',
+        lessons: [
+          {
+            title: 'Clustering and Dimensionality Reduction',
+            duration: '25:15',
+            videoUrl: 'https://youtu.be/EItlUEPCIzM',
+            resourceName: 'Unsupervised-Learning.pdf',
+            summary: 'Explore clustering algorithms and dimensionality reduction techniques.',
+          },
+          {
+            title: 'Build an End-to-End ML Project',
+            duration: '2:48:13',
+            videoUrl: 'https://youtu.be/o6vbe5G7xNo',
+            resourceName: 'Machine-Learning-Project.pdf',
+            summary: 'Build, evaluate, and document a complete machine learning pipeline.',
+          },
+        ],
+      },
+    ],
+  },
+
+  // UI/UX Design
+  {
+    title: 'UI/UX Design Fundamentals',
+    category: 'UI/UX Design',
+    level: 'Beginner',
+    price: 49,
+    duration: '7h 40m',
+    rating: 4.7,
+    reviewsCount: 118,
+    enrolledCount: 305,
+    completionRate: 83,
+    status: 'published',
+    thumbnail: 'https://i.ytimg.com/vi/4nTh3AP6knM/maxresdefault.jpg',
+    description: 'Learn user-centered design, visual hierarchy, usability principles, accessibility, and the end-to-end design process.',
+    modules: [
+      {
+        title: 'Module 1: Design Thinking',
+        lessons: [
+          {
+            title: 'Introduction to Design Thinking',
+            duration: '40:57',
+            videoUrl: 'https://youtu.be/4nTh3AP6knM',
+            resourceName: 'Design-Thinking.pdf',
+            summary: 'Understand the design thinking process and its stages: empathize, define, ideate, prototype, and test.',
+          },
+          {
+            title: 'User-Centered Design',
+            duration: '9:06',
+            videoUrl: 'https://youtu.be/DvV7ZcRVQ4g',
+            resourceName: 'User-Centered-Design.pdf',
+            summary: 'Identify target users, understand user needs, and create user personas.',
+          },
+        ],
+      },
+      {
+        title: 'Module 2: Visual Design Principles',
+        lessons: [
+          {
+            title: 'Typography, Colors and Spacing',
+            duration: '16:09',
+            videoUrl: 'https://youtu.be/u9XSmlZhYq4',
+            resourceName: 'Visual-Design.pdf',
+            summary: 'Apply typography, color theory, spacing, contrast, and visual hierarchy.',
+          },
+          {
+            title: 'Accessibility and Usability',
+            duration: '19:27',
+            videoUrl: 'https://youtu.be/Hi3tQ_HzOgo',
+            resourceName: 'Accessibility-Guide.pdf',
+            summary: 'Design accessible interfaces and understand important usability principles.',
+          },
+        ],
+      },
+      {
+        title: 'Module 3: UX Workflow and Case Study',
+        lessons: [
+          {
+            title: 'User Journey Mapping',
+            duration: '8:15',
+            videoUrl: 'https://youtu.be/L4E1yupkISI',
+            resourceName: 'User-Journey.pdf',
+            summary: 'Create user journey maps and understand how users interact with digital products.',
+          },
+          {
+            title: 'Create a UI/UX Case Study',
+            duration: '16:57',
+            videoUrl: 'https://youtu.be/OK8ApUzfjsk',
+            resourceName: 'UX-Case-Study.pdf',
+            summary: 'Present a design solution with research findings, wireframes, and design decisions.',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    title: 'Figma – Complete UI Design Course',
+    category: 'UI/UX Design',
+    level: 'Beginner',
+    price: 59,
+    duration: '11h 25m',
+    rating: 4.8,
+    reviewsCount: 167,
+    enrolledCount: 440,
+    completionRate: 80,
+    status: 'published',
+    thumbnail: 'https://i.ytimg.com/vi/FTFaQWZBqQ8/maxresdefault.jpg',
+    description: 'Design polished interfaces in Figma using frames, components, auto layout, variants, and interactive prototypes.',
+    modules: [
+      {
+        title: 'Module 1: Figma Workspace',
+        lessons: [
+          {
+            title: 'Introduction to Figma',
+            duration: '24:23',
+            videoUrl: 'https://youtu.be/FTFaQWZBqQ8',
+            resourceName: 'Figma-Introduction.pdf',
+            summary: 'Learn the Figma interface, tools, workspace, files, and collaboration features.',
+          },
+          {
+            title: 'Frames, Layers and Shapes',
+            duration: '13:20',
+            videoUrl: 'https://youtu.be/dXZB0bI6uis',
+            resourceName: 'Figma-Frames-Layers.pdf',
+            summary: 'Create frames, organize layers, and work with shapes and design elements.',
+          },
+        ],
+      },
+      {
+        title: 'Module 2: Components and Auto Layout',
+        lessons: [
+          {
+            title: 'Components, Variants and Properties',
+            duration: '19:24',
+            videoUrl: 'https://youtu.be/bnoPAezI6cw',
+            resourceName: 'Figma-Components.pdf',
+            summary: 'Build reusable components and variants for consistent interface design.',
+          },
+          {
+            title: 'Auto Layout and Responsive Design',
+            duration: '6:05',
+            videoUrl: 'https://youtu.be/6nlO05bMuPY',
+            resourceName: 'Figma-Auto-Layout.pdf',
+            summary: 'Create flexible layouts and responsive components using Figma Auto Layout.',
+          },
+        ],
+      },
+      {
+        title: 'Module 3: Interactive Prototyping',
+        lessons: [
+          {
+            title: 'Create Interactive Prototypes',
+            duration: '6:06',
+            videoUrl: 'https://youtu.be/1ucLq6JTxac',
+            resourceName: 'Figma-Prototyping.pdf',
+            summary: 'Connect screens, add interactions, and create clickable prototypes.',
+          },
+          {
+            title: 'Design a Complete Mobile App',
+            duration: '46:31',
+            videoUrl: 'https://youtu.be/PeGfX7W1mJk',
+            resourceName: 'Figma-Mobile-Project.pdf',
+            summary: 'Design a complete multi-screen mobile application using Figma.',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    title: 'Wireframing & Prototyping',
+    category: 'UI/UX Design',
+    level: 'Intermediate',
+    price: 69,
+    duration: '8h 55m',
+    rating: 4.7,
+    reviewsCount: 96,
+    enrolledCount: 270,
+    completionRate: 75,
+    status: 'published',
+    thumbnail: 'https://i.ytimg.com/vi/ODpB9-MCa5s/maxresdefault.jpg',
+    description: 'Turn product requirements into user flows, low- and high-fidelity wireframes, and testable interactive prototypes.',
+    modules: [
+      {
+        title: 'Module 1: Requirements and User Flows',
+        lessons: [
+          {
+            title: 'Understanding Design Requirements',
+            duration: '8:18',
+            videoUrl: 'https://youtu.be/ODpB9-MCa5s',
+            resourceName: 'Design-Requirements.pdf',
+            summary: 'Translate product requirements into user tasks, goals, and interface requirements.',
+          },
+          {
+            title: 'Information Architecture and User Flows',
+            duration: '17:19',
+            videoUrl: 'https://youtu.be/OJLfjgVlwDo',
+            resourceName: 'User-Flows.pdf',
+            summary: 'Create navigation structures, information architecture, and user flow diagrams.',
+          },
+        ],
+      },
+      {
+        title: 'Module 2: Low-Fidelity Wireframes',
+        lessons: [
+          {
+            title: 'Creating Low-Fidelity Wireframes',
+            duration: '8:41',
+            videoUrl: 'https://youtu.be/D4NyQ5iOMF0',
+            resourceName: 'Wireframing-Basics.pdf',
+            summary: 'Sketch website and application structures using simple wireframe layouts.',
+          },
+          {
+            title: 'High-Fidelity Wireframes and Iteration',
+            duration: '3:15',
+            videoUrl: 'https://youtu.be/UU_eyUGWIEI',
+            resourceName: 'High-Fidelity-Design.pdf',
+            summary: 'Improve wireframes using visual details, feedback, and design iterations.',
+          },
+        ],
+      },
+      {
+        title: 'Module 3: Interactive Prototypes',
+        lessons: [
+          {
+            title: 'Build Clickable Prototypes',
+            duration: '11:42',
+            videoUrl: 'https://youtu.be/v1UKB-0EUhQ',
+            resourceName: 'Interactive-Prototypes.pdf',
+            summary: 'Create interactive prototypes with navigation, transitions, and user interactions.',
+          },
+          {
+            title: 'Usability Testing and Feedback',
+            duration: '14:05',
+            videoUrl: 'https://youtu.be/ID0fwi2q028',
+            resourceName: 'Usability-Testing.pdf',
+            summary: 'Test prototypes with users and improve designs based on feedback.',
           },
         ],
       },
@@ -65,126 +1036,1164 @@ export const coursesData = [
     enrolledCount: 318,
     completionRate: 79,
     status: 'published',
-    thumbnail:
-      'https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?auto=format&fit=crop&w=800&q=80',
-    description:
-      'Build accessible component libraries, centralized design tokens, and responsive SaaS dashboards from scratch.',
+    thumbnail: 'https://i.ytimg.com/vi/6biMWgD6_JY/maxresdefault.jpg',
+    description: 'Build accessible component libraries, centralized design tokens, and responsive SaaS dashboards from scratch.',
     modules: [
       {
         title: 'Module 1: Token Architecture',
         lessons: [
           {
-            title: 'Semantic Color & Typography Scales',
-            duration: '16:10',
-            videoUrl:
-              'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoy.mp4',
+            title: 'Semantic Color and Typography Scales',
+            duration: '54:21',
+            videoUrl: 'https://youtu.be/6biMWgD6_JY',
             resourceName: 'Design-Tokens-Spec.pdf',
-            summary:
-              'Map brand, surface, text, and status tokens cleanly with @theme.',
+            summary: 'Map brand, surface, text, and status tokens cleanly with @theme and define consistent typography scales.',
           },
           {
-            title: 'Accessible Modals, Focus Rings & Reduced Motion',
-            duration: '20:30',
-            videoUrl:
-              'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4',
-            resourceName: 'WCAG-Checklist.pdf',
-            summary:
-              'Ensure keyboard navigation and WCAG contrast across every UI component.',
+            title: 'Spacing, Sizing and Theme Variables',
+            duration: '27:24',
+            videoUrl: 'https://youtu.be/MAtaT8BZEAo',
+            resourceName: 'Tailwind-Theme-Variables.pdf',
+            summary: 'Create reusable spacing, sizing, and theme variables for consistent interface design.',
+          },
+        ],
+      },
+      {
+        title: 'Module 2: Component Library',
+        lessons: [
+          {
+            title: 'Build Reusable UI Components',
+            duration: '19:08',
+            videoUrl: 'https://youtu.be/Gp95bKdmfok',
+            resourceName: 'Component-Library.pdf',
+            summary: 'Build reusable buttons, inputs, cards, badges, and navigation components.',
+          },
+          {
+            title: 'Accessible UI Patterns',
+            duration: '13:54',
+            videoUrl: 'https://youtu.be/0hqhAIjE_8I',
+            resourceName: 'Accessible-Components.pdf',
+            summary: 'Add accessible focus, hover, active, and disabled states to reusable components.',
+          },
+        ],
+      },
+      {
+        title: 'Module 3: Responsive SaaS Dashboard',
+        lessons: [
+          {
+            title: 'Build Responsive Dashboard Layouts',
+            duration: '45:11',
+            videoUrl: 'https://youtu.be/n_fUlVNAyrE',
+            resourceName: 'SaaS-Dashboard.pdf',
+            summary: 'Compose responsive dashboard layouts with reusable components and design tokens.',
+          },
+          {
+            title: 'Design Documentation and Handoff',
+            duration: '3:20',
+            videoUrl: 'https://youtu.be/DkLg3FtrQe4',
+            resourceName: 'Design-System-Handoff.pdf',
+            summary: 'Document design tokens and reusable components for consistent developer handoff.',
           },
         ],
       },
     ],
   },
   {
-    title: 'Node.js, Express & MongoDB Backend APIs',
-    category: 'Web Development',
+    title: 'Advanced UX Research & Product Design',
+    category: 'UI/UX Design',
+    level: 'Advanced',
+    price: 99,
+    duration: '16h 35m',
+    rating: 4.9,
+    reviewsCount: 154,
+    enrolledCount: 410,
+    completionRate: 67,
+    status: 'published',
+    thumbnail: 'https://i.ytimg.com/vi/VKl8X16GoiY/maxresdefault.jpg',
+    description: 'Plan research, synthesize user insights, validate product concepts, and communicate evidence-based design decisions.',
+    modules: [
+      {
+        title: 'Module 1: Research Planning',
+        lessons: [
+          {
+            title: 'Research Questions and Objectives',
+            duration: '4:21',
+            videoUrl: 'https://youtu.be/VKl8X16GoiY',
+            resourceName: 'UX-Research-Planning.pdf',
+            summary: 'Define research goals, questions, hypotheses, and measurable research objectives.',
+          },
+          {
+            title: 'Interviews, Surveys and Usability Methods',
+            duration: '9:05',
+            videoUrl: 'https://youtu.be/5tVbFfGDQCk',
+            resourceName: 'UX-Research-Methods.pdf',
+            summary: 'Choose suitable research methods, prepare interviews, and conduct user surveys.',
+          },
+        ],
+      },
+      {
+        title: 'Module 2: Research Synthesis and Validation',
+        lessons: [
+          {
+            title: 'Analyze User Research Findings',
+            duration: '4:43',
+            videoUrl: 'https://youtu.be/C4nYxZxteJY',
+            resourceName: 'UX-Research-Analysis.pdf',
+            summary: 'Organize observations, identify user pain points, and discover patterns in research data.',
+          },
+          {
+            title: 'Concept Validation and Usability Testing',
+            duration: '11:06',
+            videoUrl: 'https://youtu.be/EYUL0N1Fjhg',
+            resourceName: 'UX-Concept-Validation.pdf',
+            summary: 'Validate product concepts through prototypes and structured usability testing.',
+          },
+        ],
+      },
+      {
+        title: 'Module 3: Product Design Strategy',
+        lessons: [
+          {
+            title: 'Product Opportunities and Prioritization',
+            duration: '22:37',
+            videoUrl: 'https://youtu.be/Uu4UwNcnL5s',
+            resourceName: 'Product-Design-Strategy.pdf',
+            summary: 'Prioritize product opportunities using user needs, business goals, and design outcomes.',
+          },
+          {
+            title: 'Create a Professional UX Case Study',
+            duration: '6:20',
+            videoUrl: 'https://youtu.be/YW7a9jdhPGw',
+            resourceName: 'Advanced-UX-Case-Study.pdf',
+            summary: 'Present an evidence-based product design case study with research and measurable outcomes.',
+          },
+        ],
+      },
+    ],
+  },
+
+  // Cloud & DevOps
+  {
+    title: 'Linux & Command Line Fundamentals',
+    category: 'Cloud & DevOps',
+    level: 'Beginner',
+    price: 49,
+    duration: '8h 15m',
+    rating: 4.7,
+    reviewsCount: 139,
+    enrolledCount: 370,
+    completionRate: 85,
+    status: 'published',
+    thumbnail: 'https://i.ytimg.com/vi/uwAqEzhyjtw/maxresdefault.jpg',
+    description: 'Use the Linux terminal confidently, manage files and permissions, inspect processes, and write basic shell scripts.',
+    modules: [
+      {
+        title: 'Module 1: Linux Environment',
+        lessons: [
+          {
+            title: 'Linux Installation and Terminal Basics',
+            duration: '44:53',
+            videoUrl: 'https://youtu.be/uwAqEzhyjtw',
+            resourceName: 'Linux-Installation.pdf',
+            summary: 'Understand Linux distributions, terminal commands, and the Linux filesystem.',
+          },
+          {
+            title: 'File and Directory Management',
+            duration: '30:28',
+            videoUrl: 'https://youtu.be/BNL3qBN9pP0',
+            resourceName: 'Linux-File-Management.pdf',
+            summary: 'Create, copy, move, delete, and search files and directories using Linux commands.',
+          },
+        ],
+      },
+      {
+        title: 'Module 2: Users, Permissions and Processes',
+        lessons: [
+          {
+            title: 'Linux Users and File Permissions',
+            duration: '35:48',
+            videoUrl: 'https://youtu.be/4e669hSjaX8',
+            resourceName: 'Linux-Permissions.pdf',
+            summary: 'Manage Linux users, groups, file ownership, and permissions.',
+          },
+          {
+            title: 'Process and Service Management',
+            duration: '11:28',
+            videoUrl: 'https://youtu.be/P8GrPOpD8Sk',
+            resourceName: 'Linux-Processes.pdf',
+            summary: 'Monitor processes, manage services, and understand system resource usage.',
+          },
+        ],
+      },
+      {
+        title: 'Module 3: Shell Scripting and Automation',
+        lessons: [
+          {
+            title: 'Pipes, Redirection and Command Chaining',
+            duration: '8:57',
+            videoUrl: 'https://youtu.be/oyc_6UfoW3w',
+            resourceName: 'Linux-Shell-Commands.pdf',
+            summary: 'Use pipes, input/output redirection, and command chaining to automate tasks.',
+          },
+          {
+            title: 'Build Basic Shell Scripts',
+            duration: '1:14:31',
+            videoUrl: 'https://youtu.be/GtovwKDemnI',
+            resourceName: 'Linux-Shell-Scripting.pdf',
+            summary: 'Write shell scripts using variables, conditions, loops, and functions.',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    title: 'Git & GitHub – Version Control',
+    category: 'Cloud & DevOps',
+    level: 'Beginner',
+    price: 39,
+    duration: '6h 50m',
+    rating: 4.9,
+    reviewsCount: 258,
+    enrolledCount: 760,
+    completionRate: 91,
+    status: 'published',
+    thumbnail: 'https://i.ytimg.com/vi/PWqS4NBhEY8/maxresdefault.jpg',
+    description: 'Track code changes, collaborate with branches, resolve merge conflicts, and manage repositories on GitHub.',
+    modules: [
+      {
+        title: 'Module 1: Git Foundations',
+        lessons: [
+          {
+            title: 'Introduction to Git and Version Control',
+            duration: '24:38',
+            videoUrl: 'https://youtu.be/PWqS4NBhEY8',
+            resourceName: 'Git-Introduction.pdf',
+            summary: 'Understand version control, Git architecture, repositories, and the staging area.',
+          },
+          {
+            title: 'Git Commits and History',
+            duration: '16:35',
+            videoUrl: 'https://youtu.be/eL_0Ok_Gkas',
+            resourceName: 'Git-Commits.pdf',
+            summary: 'Initialize repositories, stage files, create commits, and inspect project history.',
+          },
+        ],
+      },
+      {
+        title: 'Module 2: Branching and Collaboration',
+        lessons: [
+          {
+            title: 'Git Branches and Switching',
+            duration: '33:20',
+            videoUrl: 'https://youtu.be/e2IbNHi4uCI',
+            resourceName: 'Git-Branching.pdf',
+            summary: 'Create, rename, switch, and manage Git branches for feature development.',
+          },
+          {
+            title: 'Merge Conflicts and Resolution',
+            duration: '6:36',
+            videoUrl: 'https://youtu.be/xNVM5UxlFSA',
+            resourceName: 'Git-Merge-Conflicts.pdf',
+            summary: 'Merge branches and understand how to identify and resolve merge conflicts.',
+          },
+        ],
+      },
+      {
+        title: 'Module 3: GitHub Workflow',
+        lessons: [
+          {
+            title: 'GitHub Repositories and Remote Commands',
+            duration: '21:29',
+            videoUrl: 'https://youtu.be/9FOuyNt0V8I',
+            resourceName: 'GitHub-Repositories.pdf',
+            summary: 'Create GitHub repositories and use clone, push, pull, and fetch commands.',
+          },
+          {
+            title: 'Pull Requests and Team Collaboration',
+            duration: '10:43',
+            videoUrl: 'https://youtu.be/e3bjQX9jIBk',
+            resourceName: 'GitHub-Collaboration.pdf',
+            summary: 'Create pull requests, review code, collaborate with teams, and manage releases.',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    title: 'AWS Cloud Computing Fundamentals',
+    category: 'Cloud & DevOps',
     level: 'Intermediate',
     price: 89,
-    duration: '16h 10m',
-    rating: 4.7,
-    reviewsCount: 96,
-    enrolledCount: 265,
-    completionRate: 72,
-    status: 'published',
-    thumbnail:
-      'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=800&q=80',
-    description:
-      'Design RESTful APIs, JWT role-based authentication, Mongoose schemas, and production error handling.',
-    modules: [
-      {
-        title: 'Module 1: Express Architecture',
-        lessons: [
-          {
-            title: 'Controllers, Services & Validation Middleware',
-            duration: '24:00',
-            videoUrl:
-              'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
-            resourceName: 'Express-Starter-Template.zip',
-            summary:
-              'Separate routing from business logic for maintainable APIs.',
-          },
-        ],
-      },
-    ],
-  },
-  {
-    title: 'Applied Data Analytics & Visualization',
-    category: 'Data Science',
-    level: 'Beginner',
-    price: 69,
-    duration: '11h 30m',
+    duration: '12h 40m',
     rating: 4.8,
-    reviewsCount: 74,
-    enrolledCount: 198,
-    completionRate: 76,
+    reviewsCount: 192,
+    enrolledCount: 530,
+    completionRate: 71,
     status: 'published',
-    thumbnail:
-      'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=800&q=80',
-    description:
-      'Turn raw datasets into actionable business charts, cohort metrics, and clear executive dashboards.',
+    thumbnail: 'https://i.ytimg.com/vi/n7B4icXvs74/maxresdefault.jpg',
+    description: 'Understand cloud concepts and core AWS services for compute, storage, networking, identity, and monitoring.',
     modules: [
       {
-        title: 'Module 1: Exploratory Analysis',
+        title: 'Module 1: Cloud Computing Concepts',
         lessons: [
           {
-            title: 'Cleaning & Aggregating Enrollment Datasets',
-            duration: '17:50',
-            videoUrl:
-              'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4',
-            resourceName: 'Analytics-Workbook.csv',
-            summary: 'Prepare clean time-series metrics and retention funnels.',
+            title: 'Introduction to Cloud Computing',
+            duration: '37:43',
+            videoUrl: 'https://youtu.be/n7B4icXvs74',
+            resourceName: 'Cloud-Computing.pdf',
+            summary: 'Understand cloud computing, deployment models, and IaaS, PaaS, and SaaS.',
+          },
+          {
+            title: 'AWS Global Infrastructure',
+            duration: '6:15',
+            videoUrl: 'https://youtu.be/0hlZvybbaGk',
+            resourceName: 'AWS-Infrastructure.pdf',
+            summary: 'Learn AWS regions, availability zones, edge locations, and global infrastructure.',
+          },
+        ],
+      },
+      {
+        title: 'Module 2: Core AWS Services',
+        lessons: [
+          {
+            title: 'Amazon EC2 and S3',
+            duration: '22:17',
+            videoUrl: 'https://youtu.be/8TlukLu11Yo',
+            resourceName: 'AWS-EC2-S3.pdf',
+            summary: 'Explore virtual servers using EC2 and object storage using Amazon S3.',
+          },
+          {
+            title: 'VPC, Networking and IAM',
+            duration: '2:11:42',
+            videoUrl: 'https://youtu.be/g2JOHLHh4rI',
+            resourceName: 'AWS-VPC-IAM.pdf',
+            summary: 'Understand virtual private clouds, security groups, IAM users, roles, and policies.',
+          },
+        ],
+      },
+      {
+        title: 'Module 3: Cloud Security and Deployment',
+        lessons: [
+          {
+            title: 'AWS Security Best Practices',
+            duration: '38:17',
+            videoUrl: 'https://youtu.be/mPU43QvPAHE',
+            resourceName: 'AWS-Security.pdf',
+            summary: 'Apply least-privilege access, identity management, and cloud security practices.',
+          },
+          {
+            title: 'Deploy and Monitor a Cloud Application',
+            duration: '7:20',
+            videoUrl: 'https://youtu.be/gWVIIU1ev0Y',
+            resourceName: 'AWS-Deployment.pdf',
+            summary: 'Deploy a basic cloud application and monitor its performance and availability.',
           },
         ],
       },
     ],
   },
   {
-    title: 'Cloud Deployment & CI/CD Pipelines',
+    title: 'Docker & Kubernetes',
+    category: 'Cloud & DevOps',
+    level: 'Advanced',
+    price: 109,
+    duration: '17h 55m',
+    rating: 4.8,
+    reviewsCount: 176,
+    enrolledCount: 465,
+    completionRate: 63,
+    status: 'published',
+    thumbnail: 'https://i.ytimg.com/vi/17Bl31rlnRM/maxresdefault.jpg',
+    description: 'Containerize applications with Docker and understand Kubernetes workloads, services, configuration, and deployments.',
+    modules: [
+      {
+        title: 'Module 1: Docker Container Foundations',
+        lessons: [
+          {
+            title: 'Introduction to Containers and Docker',
+            duration: '1:42:59',
+            videoUrl: 'https://youtu.be/17Bl31rlnRM',
+            resourceName: 'Docker-Introduction.pdf',
+            summary: 'Understand containerization, Docker architecture, images, containers, and registries.',
+          },
+          {
+            title: 'Building and Running Docker Images',
+            duration: '16:09',
+            videoUrl: 'https://youtu.be/xGn7cFR3ARU',
+            resourceName: 'Docker-Images.pdf',
+            summary: 'Build Docker images and run containers using essential Docker commands.',
+          },
+        ],
+      },
+      {
+        title: 'Module 2: Docker Workflows',
+        lessons: [
+          {
+            title: 'Dockerfiles and Docker Compose',
+            duration: '33:02',
+            videoUrl: 'https://youtu.be/HG6yIjZapSA',
+            resourceName: 'Docker-Compose.pdf',
+            summary: 'Create Dockerfiles and manage multi-container applications using Docker Compose.',
+          },
+          {
+            title: 'Docker Networks and Volumes',
+            duration: '6:03',
+            videoUrl: 'https://youtu.be/p2PH_YPCsis',
+            resourceName: 'Docker-Networks.pdf',
+            summary: 'Configure container networking and persist application data using volumes.',
+          },
+        ],
+      },
+      {
+        title: 'Module 3: Kubernetes Fundamentals',
+        lessons: [
+          {
+            title: 'Kubernetes Architecture and Pods',
+            duration: '6:28',
+            videoUrl: 'https://youtu.be/TlHvYWVUZyc',
+            resourceName: 'Kubernetes-Architecture.pdf',
+            summary: 'Understand Kubernetes architecture, clusters, nodes, pods, and deployments.',
+          },
+          {
+            title: 'Kubernetes Services and Scaling',
+            duration: '24:13',
+            videoUrl: 'https://youtu.be/T4Z7visMM4E',
+            resourceName: 'Kubernetes-Services.pdf',
+            summary: 'Expose applications using services and scale workloads in Kubernetes.',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    title: 'CI/CD, Jenkins & DevOps Automation',
     category: 'Cloud & DevOps',
     level: 'Advanced',
     price: 99,
-    duration: '12h 50m',
-    rating: 4.6,
-    reviewsCount: 41,
-    enrolledCount: 92,
-    completionRate: 64,
-    status: 'draft',
-    thumbnail:
-      'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=800&q=80',
-    description:
-      'Automate testing with Vitest and Playwright, containerize Node services, and ship zero-downtime releases.',
+    duration: '15h 10m',
+    rating: 4.7,
+    reviewsCount: 121,
+    enrolledCount: 330,
+    completionRate: 61,
+    status: 'published',
+    thumbnail: 'https://i.ytimg.com/vi/HjXTSbXG1k8/maxresdefault.jpg',
+    description: 'Automate build, test, and deployment workflows using CI/CD concepts, Jenkins pipelines, and deployment practices.',
     modules: [
       {
-        title: 'Module 1: Automated Quality Gates',
+        title: 'Module 1: CI/CD Foundations',
         lessons: [
           {
-            title: 'GitHub Actions for Vite & Playwright',
+            title: 'Introduction to CI/CD',
+            duration: '7:35',
+            videoUrl: 'https://youtu.be/HjXTSbXG1k8',
+            resourceName: 'CICD-Introduction.pdf',
+            summary: 'Understand continuous integration, continuous delivery, and continuous deployment.',
+          },
+          {
+            title: 'Build, Test and Release Pipelines',
+            duration: '36:29',
+            videoUrl: 'https://youtu.be/4BibQ69MD8c',
+            resourceName: 'CICD-Pipelines.pdf',
+            summary: 'Plan automated build, testing, quality checks, and release stages.',
+          },
+        ],
+      },
+      {
+        title: 'Module 2: Jenkins Automation',
+        lessons: [
+          {
+            title: 'Jenkins Installation and Configuration',
+            duration: '1:16:50',
+            videoUrl: 'https://youtu.be/1LE1llhafOE',
+            resourceName: 'Jenkins-Setup.pdf',
+            summary: 'Install Jenkins, configure jobs, and connect source code repositories.',
+          },
+          {
+            title: 'Jenkins Pipeline and Credentials',
+            duration: '35:06',
+            videoUrl: 'https://youtu.be/7KCS70sCoK0',
+            resourceName: 'Jenkins-Pipeline.pdf',
+            summary: 'Create Jenkins pipelines and manage credentials securely.',
+          },
+        ],
+      },
+      {
+        title: 'Module 3: Deployment and Monitoring',
+        lessons: [
+          {
+            title: 'Automated Application Deployment',
+            duration: '8:23',
+            videoUrl: 'https://youtu.be/pMO26j2OUME',
+            resourceName: 'DevOps-Deployment.pdf',
+            summary: 'Automate application deployment through a CI/CD pipeline.',
+          },
+          {
+            title: 'Quality Checks and Monitoring',
+            duration: '51:44',
+            videoUrl: 'https://youtu.be/ddZjhv66o_o',
+            resourceName: 'DevOps-Monitoring.pdf',
+            summary: 'Add automated quality checks, logging, and monitoring to deployment workflows.',
+          },
+        ],
+      },
+    ],
+  },
+
+  // Mobile Development
+  {
+    title: 'Java Programming for Android Development',
+    category: 'Mobile Development',
+    level: 'Beginner',
+    price: 59,
+    duration: '11h 40m',
+    rating: 4.7,
+    reviewsCount: 163,
+    enrolledCount: 420,
+    completionRate: 78,
+    status: 'published',
+    thumbnail: 'https://i.ytimg.com/vi/RPoquiZydYc/maxresdefault.jpg',
+    description: 'Learn Java programming concepts and apply them to Android application fundamentals and object-oriented app structure.',
+    modules: [
+      {
+        title: 'Module 1: Java Programming Foundations',
+        lessons: [
+          {
+            title: 'Java Syntax and Data Types',
+            duration: '12:17',
+            videoUrl: 'https://youtu.be/RPoquiZydYc',
+            resourceName: 'Java-Basics.pdf',
+            summary: 'Learn Java syntax, variables, data types, operators, and basic programming concepts.',
+          },
+          {
+            title: 'Control Statements and Methods',
+            duration: '6:12',
+            videoUrl: 'https://youtu.be/MY03bt_0JQI',
+            resourceName: 'Java-Control-Flow.pdf',
+            summary: 'Use conditional statements, loops, methods, and arrays in Java programs.',
+          },
+        ],
+      },
+      {
+        title: 'Module 2: Object-Oriented Java',
+        lessons: [
+          {
+            title: 'Classes, Objects and Inheritance',
+            duration: '9:07',
+            videoUrl: 'https://youtu.be/GTP5lVEKXaU',
+            resourceName: 'Java-OOP.pdf',
+            summary: 'Understand classes, objects, constructors, inheritance, and polymorphism.',
+          },
+          {
+            title: 'Collections and Exception Handling',
+            duration: '1:31:53',
+            videoUrl: 'https://youtu.be/OY2lPr8h93U',
+            resourceName: 'Java-Collections.pdf',
+            summary: 'Work with Java collections, interfaces, and exception handling.',
+          },
+        ],
+      },
+      {
+        title: 'Module 3: Android Development Introduction',
+        lessons: [
+          {
+            title: 'Android Studio and Project Structure',
+            duration: '12:10',
+            videoUrl: 'https://youtu.be/ek682t-z2gQ',
+            resourceName: 'Android-Studio.pdf',
+            summary: 'Explore Android Studio, project structure, activities, and application resources.',
+          },
+          {
+            title: 'Build Your First Android App',
+            duration: '9:12',
+            videoUrl: 'https://youtu.be/E3YPG4OqZT4',
+            resourceName: 'Android-Starter-Project.pdf',
+            summary: 'Create a simple interactive Android application using Java.',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    title: 'Kotlin – Modern Android Development',
+    category: 'Mobile Development',
+    level: 'Beginner',
+    price: 59,
+    duration: '10h 55m',
+    rating: 4.8,
+    reviewsCount: 147,
+    enrolledCount: 385,
+    completionRate: 76,
+    status: 'published',
+    thumbnail: 'https://i.ytimg.com/vi/obN78NEd47g/maxresdefault.jpg',
+    description: 'Learn Kotlin syntax, null safety, classes, coroutines basics, and Android app development foundations.',
+    modules: [
+      {
+        title: 'Module 1: Kotlin Programming Basics',
+        lessons: [
+          {
+            title: 'Kotlin Variables, Types and Functions',
+            duration: '15:07',
+            videoUrl: 'https://youtu.be/obN78NEd47g',
+            resourceName: 'Kotlin-Basics.pdf',
+            summary: 'Learn Kotlin variables, data types, functions, operators, and basic syntax.',
+          },
+          {
+            title: 'Null Safety and Control Flow',
+            duration: '5:06',
+            videoUrl: 'https://youtu.be/AWM5cAipEp0',
+            resourceName: 'Kotlin-Null-Safety.pdf',
+            summary: 'Understand null safety, conditional statements, loops, and safe calls in Kotlin.',
+          },
+        ],
+      },
+      {
+        title: 'Module 2: Object-Oriented Kotlin',
+        lessons: [
+          {
+            title: 'Classes, Objects and Data Classes',
+            duration: '5:32',
+            videoUrl: 'https://youtu.be/PlywDf1dAnA',
+            resourceName: 'Kotlin-OOP.pdf',
+            summary: 'Create classes, objects, data classes, interfaces, and inheritance structures.',
+          },
+          {
+            title: 'Collections and Coroutines Basics',
+            duration: '10:44',
+            videoUrl: 'https://youtu.be/2QInrEaXyMo',
+            resourceName: 'Kotlin-Coroutines.pdf',
+            summary: 'Work with Kotlin collections and understand asynchronous programming with coroutines.',
+          },
+        ],
+      },
+      {
+        title: 'Module 3: Android App Development',
+        lessons: [
+          {
+            title: 'Android Components and Architecture',
+            duration: '1:29:45',
+            videoUrl: 'https://youtu.be/EF33KmyprEQ',
+            resourceName: 'Kotlin-Android.pdf',
+            summary: 'Explore Android application components and the structure of Kotlin-based projects.',
+          },
+          {
+            title: 'Build a Kotlin Android App',
+            duration: '1:11:41',
+            videoUrl: 'https://youtu.be/BBWyXo-3JGQ',
+            resourceName: 'Kotlin-Android-Project.pdf',
+            summary: 'Build a simple Android application using Kotlin and Android Studio.',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    title: 'Flutter & Dart – Cross Platform Development',
+    category: 'Mobile Development',
+    level: 'Intermediate',
+    price: 89,
+    duration: '16h 25m',
+    rating: 4.9,
+    reviewsCount: 231,
+    enrolledCount: 650,
+    completionRate: 74,
+    status: 'published',
+    thumbnail: 'https://i.ytimg.com/vi/qB6F0CDr2oM/maxresdefault.jpg',
+    description: 'Build cross-platform mobile interfaces with Dart and Flutter widgets, navigation, state, and API integration.',
+    modules: [
+      {
+        title: 'Module 1: Dart Programming Foundations',
+        lessons: [
+          {
+            title: 'Dart Syntax and Data Types',
+            duration: '11:46',
+            videoUrl: 'https://youtu.be/qB6F0CDr2oM',
+            resourceName: 'Dart-Basics.pdf',
+            summary: 'Understand Dart syntax, variables, data types, operators, and functions.',
+          },
+          {
+            title: 'Dart Collections and Object-Oriented Programming',
+            duration: '14:07',
+            videoUrl: 'https://youtu.be/R5wAK_kgqjo',
+            resourceName: 'Dart-OOP.pdf',
+            summary: 'Work with lists, maps, classes, objects, and object-oriented programming in Dart.',
+          },
+        ],
+      },
+      {
+        title: 'Module 2: Flutter UI Development',
+        lessons: [
+          {
+            title: 'Flutter Widgets and Layouts',
+            duration: '21:04',
+            videoUrl: 'https://youtu.be/-z26yE9g0Hg',
+            resourceName: 'Flutter-Widgets.pdf',
+            summary: 'Build application interfaces using Flutter widgets, layouts, rows, columns, and containers.',
+          },
+          {
+            title: 'Navigation and Multiple Screens',
+            duration: '10:42',
+            videoUrl: 'https://youtu.be/dFKa3PotVVw',
+            resourceName: 'Flutter-Navigation.pdf',
+            summary: 'Create multiple screens and navigate between pages in Flutter applications.',
+          },
+        ],
+      },
+      {
+        title: 'Module 3: State Management and APIs',
+        lessons: [
+          {
+            title: 'Flutter State Management',
+            duration: '10:30',
+            videoUrl: 'https://youtu.be/GVspNESSess',
+            resourceName: 'Flutter-State-Management.pdf',
+            summary: 'Manage application state and update widgets when application data changes.',
+          },
+          {
+            title: 'API Integration and Mobile App Project',
+            duration: '16:35',
+            videoUrl: 'https://youtu.be/GYOqItTEg1g',
+            resourceName: 'Flutter-API-Project.pdf',
+            summary: 'Fetch remote API data and build a complete cross-platform mobile application.',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    title: 'React Native – Mobile App Development',
+    category: 'Mobile Development',
+    level: 'Intermediate',
+    price: 89,
+    duration: '15h 50m',
+    rating: 4.8,
+    reviewsCount: 184,
+    enrolledCount: 510,
+    completionRate: 69,
+    status: 'published',
+    thumbnail: 'https://i.ytimg.com/vi/J2j1yk-34OY/maxresdefault.jpg',
+    description: 'Create Android and iOS applications with React Native, reusable components, navigation, device features, and APIs.',
+    modules: [
+      {
+        title: 'Module 1: React Native Foundations',
+        lessons: [
+          {
+            title: 'Introduction to React Native',
+            duration: '20:44',
+            videoUrl: 'https://youtu.be/J2j1yk-34OY',
+            resourceName: 'React-Native-Introduction.pdf',
+            summary: 'Understand React Native architecture and create your first mobile development project.',
+          },
+          {
+            title: 'Components, Props and Styling',
+            duration: '18:43',
+            videoUrl: 'https://youtu.be/R2eqAgR_KlU',
+            resourceName: 'React-Native-Components.pdf',
+            summary: 'Build mobile interfaces using components, props, styles, and reusable UI elements.',
+          },
+        ],
+      },
+      {
+        title: 'Module 2: Navigation and State Management',
+        lessons: [
+          {
+            title: 'Navigation Between Mobile Screens',
+            duration: '26:08',
+            videoUrl: 'https://youtu.be/CN4x8srCMl0',
+            resourceName: 'React-Native-Navigation.pdf',
+            summary: 'Create screen navigation, stack navigation, and tab navigation.',
+          },
+          {
+            title: 'State Management and Forms',
+            duration: '5:10',
+            videoUrl: 'https://youtu.be/Y9y0pETKG1g',
+            resourceName: 'React-Native-State.pdf',
+            summary: 'Manage application state and build interactive mobile forms.',
+          },
+        ],
+      },
+      {
+        title: 'Module 3: APIs and Mobile Project',
+        lessons: [
+          {
+            title: 'REST API Integration',
+            duration: '10:54',
+            videoUrl: 'https://youtu.be/IuYo009yc8w',
+            resourceName: 'React-Native-API.pdf',
+            summary: 'Connect mobile applications with REST APIs and display remote data.',
+          },
+          {
+            title: 'Build and Test a Mobile Application',
+            duration: '1:38:36',
+            videoUrl: 'https://youtu.be/XCifkDC0yXA',
+            resourceName: 'React-Native-Project.pdf',
+            summary: 'Build and test a complete React Native application for mobile devices.',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    title: 'Advanced Mobile App Development & API Integration',
+    category: 'Mobile Development',
+    level: 'Advanced',
+    price: 109,
+    duration: '18h 35m',
+    rating: 4.8,
+    reviewsCount: 112,
+    enrolledCount: 295,
+    completionRate: 58,
+    status: 'published',
+    thumbnail: 'https://i.ytimg.com/vi/xrxC5gRNV48/maxresdefault.jpg',
+    description: 'Develop production-oriented mobile features with authentication, API integration, local persistence, testing, and release preparation.',
+    modules: [
+      {
+        title: 'Module 1: Mobile App Architecture',
+        lessons: [
+          {
+            title: 'Scalable Mobile Application Architecture',
+            duration: '19:56',
+            videoUrl: 'https://youtu.be/xrxC5gRNV48',
+            resourceName: 'Mobile-Architecture.pdf',
+            summary: 'Understand scalable mobile architecture, application layers, and clean code organization.',
+          },
+          {
+            title: 'Authentication and Secure User Sessions',
+            duration: '41:01',
+            videoUrl: 'https://youtu.be/nI8PYZNFtac',
+            resourceName: 'Mobile-Authentication.pdf',
+            summary: 'Implement secure sign-in, token handling, and protected user sessions.',
+          },
+        ],
+      },
+      {
+        title: 'Module 2: Data and Connectivity',
+        lessons: [
+          {
+            title: 'Advanced REST API Integration',
+            duration: '41:29',
+            videoUrl: 'https://youtu.be/mqV5OvbyXcM',
+            resourceName: 'Mobile-REST-API.pdf',
+            summary: 'Handle API requests, responses, errors, and network connectivity.',
+          },
+          {
+            title: 'Local Storage and Offline Support',
+            duration: '24:24',
+            videoUrl: 'https://youtu.be/vgPdAARd6Gw',
+            resourceName: 'Mobile-Local-Storage.pdf',
+            summary: 'Cache application data and support offline experiences using local storage.',
+          },
+        ],
+      },
+      {
+        title: 'Module 3: Testing and Release',
+        lessons: [
+          {
+            title: 'Mobile Application Testing',
+            duration: '24:52',
+            videoUrl: 'https://youtu.be/PlppJvJ67GA',
+            resourceName: 'Mobile-Testing.pdf',
+            summary: 'Test mobile workflows, handle performance issues, and improve application reliability.',
+          },
+          {
+            title: 'Build and Publish a Mobile Application',
             duration: '21:10',
-            videoUrl:
-              'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4',
-            resourceName: 'ci-workflow.yml',
-            summary:
-              'Run unit, component, and E2E suites automatically on every pull request.',
+            videoUrl: 'https://youtu.be/CHoptvrXvjg',
+            resourceName: 'Mobile-Deployment.pdf',
+            summary: 'Prepare production builds and understand the mobile application release process.',
+          },
+        ],
+      },
+    ],
+  },
+
+  // Business & Product
+  {
+    title: 'Software Engineering Fundamentals',
+    category: 'Business & Product',
+    level: 'Beginner',
+    price: 49,
+    duration: '8h 45m',
+    rating: 4.7,
+    reviewsCount: 155,
+    enrolledCount: 405,
+    completionRate: 84,
+    status: 'published',
+    thumbnail: 'https://i.ytimg.com/vi/5b36UTNRmtI/maxresdefault.jpg',
+    description: 'Understand the software development lifecycle, requirements, design, testing, maintenance, and team practices.',
+    modules: [
+      {
+        title: 'Module 1: Software Development Life Cycle',
+        lessons: [
+          {
+            title: 'Introduction to SDLC',
+            duration: '9:37',
+            videoUrl: 'https://youtu.be/5b36UTNRmtI',
+            resourceName: 'SDLC-Fundamentals.pdf',
+            summary: 'Understand software development lifecycle stages, planning, development, testing, and maintenance.',
+          },
+          {
+            title: 'Software Development Models',
+            duration: '15:14',
+            videoUrl: 'https://youtu.be/aKf0Qkp14qQ',
+            resourceName: 'Software-Models.pdf',
+            summary: 'Compare Waterfall, Agile, Spiral, and iterative software development models.',
+          },
+        ],
+      },
+      {
+        title: 'Module 2: Requirements and Software Design',
+        lessons: [
+          {
+            title: 'Software Requirements Engineering',
+            duration: '5:57',
+            videoUrl: 'https://youtu.be/3fgfUHKITts',
+            resourceName: 'Requirements-Engineering.pdf',
+            summary: 'Understand functional and non-functional requirements and write software requirement specifications.',
+          },
+          {
+            title: 'UML Diagrams and Software Modeling',
+            duration: '1:41:31',
+            videoUrl: 'https://youtu.be/WnMQ8HlmeXc',
+            resourceName: 'UML-Diagrams.pdf',
+            summary: 'Understand use case, class, activity, and sequence diagrams for software design.',
+          },
+        ],
+      },
+      {
+        title: 'Module 3: Software Testing and Maintenance',
+        lessons: [
+          {
+            title: 'Software Testing Fundamentals',
+            duration: '6:23',
+            videoUrl: 'https://youtu.be/YaXJeUkBe4Y',
+            resourceName: 'Software-Testing.pdf',
+            summary: 'Learn unit testing, integration testing, system testing, and test case preparation.',
+          },
+          {
+            title: 'Software Maintenance and Documentation',
+            duration: '7:40',
+            videoUrl: 'https://youtu.be/8swQr0kckZI',
+            resourceName: 'Software-Maintenance.pdf',
+            summary: 'Understand software maintenance, debugging, documentation, and quality assurance.',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    title: 'Agile & Scrum Project Management',
+    category: 'Business & Product',
+    level: 'Beginner',
+    price: 49,
+    duration: '7h 30m',
+    rating: 4.8,
+    reviewsCount: 172,
+    enrolledCount: 460,
+    completionRate: 87,
+    status: 'published',
+    thumbnail: 'https://i.ytimg.com/vi/8eVXTyIZ1Hs/maxresdefault.jpg',
+    description: 'Learn Agile values, Scrum roles, events, artifacts, estimation, sprint planning, and team delivery practices.',
+    modules: [
+      {
+        title: 'Module 1: Agile Principles',
+        lessons: [
+          {
+            title: 'Introduction to Agile Methodology',
+            duration: '6:23',
+            videoUrl: 'https://youtu.be/8eVXTyIZ1Hs',
+            resourceName: 'Agile-Introduction.pdf',
+            summary: 'Understand Agile values, principles, and the benefits of iterative software development.',
+          },
+          {
+            title: 'Agile Frameworks and Development',
+            duration: '24:57',
+            videoUrl: 'https://youtu.be/sg7spV-xSwQ',
+            resourceName: 'Agile-Frameworks.pdf',
+            summary: 'Explore Scrum, Kanban, and other Agile frameworks used in software development.',
+          },
+        ],
+      },
+      {
+        title: 'Module 2: Scrum Roles and Events',
+        lessons: [
+          {
+            title: 'Scrum Roles and Responsibilities',
+            duration: '11:03',
+            videoUrl: 'https://youtu.be/HCLIWJULAWM',
+            resourceName: 'Scrum-Roles.pdf',
+            summary: 'Understand Scrum Master, Product Owner, and Development Team responsibilities.',
+          },
+          {
+            title: 'Sprint Planning, Review and Retrospective',
+            duration: '9:20',
+            videoUrl: 'https://youtu.be/-UXdINVaj9c',
+            resourceName: 'Scrum-Events.pdf',
+            summary: 'Learn Scrum events and understand how sprint planning, review, and retrospective meetings work.',
+          },
+        ],
+      },
+      {
+        title: 'Module 3: Backlog and Project Delivery',
+        lessons: [
+          {
+            title: 'Product Backlog and User Stories',
+            duration: '8:35',
+            videoUrl: 'https://youtu.be/yGvrBR7icmw',
+            resourceName: 'Product-Backlog.pdf',
+            summary: 'Create user stories, manage product backlogs, and prioritize development tasks.',
+          },
+          {
+            title: 'Sprint Planning and Progress Tracking',
+            duration: '8:28',
+            videoUrl: 'https://youtu.be/jQpsuvklROU',
+            resourceName: 'Sprint-Planning.pdf',
+            summary: 'Plan sprints, estimate workloads, and track project progress using Agile practices.',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    title: 'Product Management for Tech Professionals',
+    category: 'Business & Product',
+    level: 'Intermediate',
+    price: 79,
+    duration: '11h 55m',
+    rating: 4.8,
+    reviewsCount: 128,
+    enrolledCount: 340,
+    completionRate: 72,
+    status: 'published',
+    thumbnail: 'https://i.ytimg.com/vi/qzDWGXrhB0U/maxresdefault.jpg',
+    description: 'Learn product discovery, roadmaps, prioritization, metrics, stakeholder communication, and product launch fundamentals.',
+    modules: [
+      {
+        title: 'Module 1: Product Strategy and Discovery',
+        lessons: [
+          {
+            title: 'Product Vision and Strategy',
+            duration: '29:26',
+            videoUrl: 'https://youtu.be/qzDWGXrhB0U',
+            resourceName: 'Product-Strategy.pdf',
+            summary: 'Define product vision, business goals, target audiences, and product strategy.',
+          },
+          {
+            title: 'User Research and Problem Discovery',
+            duration: '48:18',
+            videoUrl: 'https://youtu.be/9RFaz9ZBXpk',
+            resourceName: 'Product-Discovery.pdf',
+            summary: 'Identify customer problems, conduct product research, and discover market opportunities.',
+          },
+        ],
+      },
+      {
+        title: 'Module 2: Roadmaps and Prioritization',
+        lessons: [
+          {
+            title: 'Product Roadmap Planning',
+            duration: '9:56',
+            videoUrl: 'https://youtu.be/NkxJqW_IK-A',
+            resourceName: 'Product-Roadmap.pdf',
+            summary: 'Create product roadmaps and plan features according to product objectives.',
+          },
+          {
+            title: 'Product Metrics and KPIs',
+            duration: '33:20',
+            videoUrl: 'https://youtu.be/iN_jeOAzoso',
+            resourceName: 'Product-Metrics.pdf',
+            summary: 'Understand product KPIs, user engagement, retention, and performance metrics.',
+          },
+        ],
+      },
+      {
+        title: 'Module 3: Product Launch and Case Study',
+        lessons: [
+          {
+            title: 'Product Launch Strategy',
+            duration: '32:51',
+            videoUrl: 'https://youtu.be/yDLErwgajOQ',
+            resourceName: 'Product-Launch.pdf',
+            summary: 'Plan product launches, coordinate teams, and prepare product release strategies.',
+          },
+          {
+            title: 'Build a Product Management Case Study',
+            duration: '22:22',
+            videoUrl: 'https://youtu.be/ZeqD9281zQo',
+            resourceName: 'Product-Case-Study.pdf',
+            summary: 'Create a product case study with roadmap, business objectives, and success metrics.',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    title: 'System Design & Software Architecture',
+    category: 'Business & Product',
+    level: 'Advanced',
+    price: 119,
+    duration: '19h 20m',
+    rating: 4.9,
+    reviewsCount: 207,
+    enrolledCount: 590,
+    completionRate: 64,
+    status: 'published',
+    thumbnail: 'https://i.ytimg.com/vi/FqR5vESuKe0/maxresdefault.jpg',
+    description: 'Learn to design scalable software systems using requirements analysis, APIs, databases, caching, messaging, and reliability patterns.',
+    modules: [
+      {
+        title: 'Module 1: System Design Foundations',
+        lessons: [
+          {
+            title: 'Functional and Non-Functional Requirements',
+            duration: '6:22',
+            videoUrl: 'https://youtu.be/FqR5vESuKe0',
+            resourceName: 'System-Design-Basics.pdf',
+            summary: 'Understand system requirements, scalability, availability, reliability, and performance.',
+          },
+          {
+            title: 'Capacity Planning and Estimation',
+            duration: '8:32',
+            videoUrl: 'https://youtu.be/UC5xf8FbdJc',
+            resourceName: 'System-Design-Estimation.pdf',
+            summary: 'Estimate traffic, storage, bandwidth, and infrastructure requirements for applications.',
+          },
+        ],
+      },
+      {
+        title: 'Module 2: Core Software Architecture',
+        lessons: [
+          {
+            title: 'API Design and Microservices',
+            duration: '23:18',
+            videoUrl: 'https://youtu.be/dkgxvnk8cWw',
+            resourceName: 'API-Architecture.pdf',
+            summary: 'Design REST APIs, service boundaries, and understand monolithic and microservices architecture.',
+          },
+          {
+            title: 'Database Design and Caching',
+            duration: '23:28',
+            videoUrl: 'https://youtu.be/cODCpXtPHbQ',
+            resourceName: 'Database-Caching.pdf',
+            summary: 'Choose suitable databases and understand indexing, caching, and data storage patterns.',
+          },
+        ],
+      },
+      {
+        title: 'Module 3: Scalability and Reliability',
+        lessons: [
+          {
+            title: 'Load Balancing, Queues and Replication',
+            duration: '15:33',
+            videoUrl: 'https://youtu.be/hNDjd9I_VGA',
+            resourceName: 'Scalable-Architecture.pdf',
+            summary: 'Understand message queues, database replication, load balancing, and distributed systems.',
+          },
+          {
+            title: 'Design a Scalable Real-World System',
+            duration: '9:39',
+            videoUrl: 'https://youtu.be/Cg3XIqs_-4c',
+            resourceName: 'System-Design-Project.pdf',
+            summary: 'Apply system design concepts to design and explain a scalable real-world application.',
           },
         ],
       },
