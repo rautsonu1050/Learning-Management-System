@@ -90,7 +90,7 @@ export default function InstructorNavbar({ onOpenSidebar }) {
   };
 
   return (
-    <header className="sticky top-0 z-30 flex h-[72px] shrink-0 items-center justify-between gap-4 border-b border-border bg-surface px-4 sm:px-6 lg:px-8">
+    <header className="fixed top-0 right-0 left-0 z-30 flex h-[72px] shrink-0 items-center justify-between gap-4 border-b border-border bg-surface px-4 sm:px-6 lg:left-[250px] lg:px-8">
       <div className="flex flex-1 items-center gap-3">
         <button
           type="button"
