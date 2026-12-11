@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import Button from '@/components/common/Button';
 import VideoUploader from '@/components/courses/VideoUploader';
@@ -5,11 +6,13 @@ import VideoUploader from '@/components/courses/VideoUploader';
 export default function LessonForm({
   modules = [],
   defaultModuleId = '',
+  initialValues = null,
   onSubmit,
   onCancel = null,
   submitLabel = 'Add Lesson',
 }) {
-  const initialModuleId = defaultModuleId || modules[0]?.id || '';
+  const initialModuleId =
+    initialValues?.moduleId || defaultModuleId || modules[0]?.id || '';
 
   const {
     register,
@@ -21,26 +24,39 @@ export default function LessonForm({
   } = useForm({
     defaultValues: {
       moduleId: initialModuleId,
-      title: '',
-      duration: '12:00',
-      videoUrl: '',
-      resourceName: '',
-      summary: '',
+      title: initialValues?.title || '',
+      duration: initialValues?.duration || '12:00',
+      videoUrl: initialValues?.videoUrl || '',
+      resourceName: initialValues?.resourceName || '',
+      summary: initialValues?.summary || '',
     },
   });
+
+  useEffect(() => {
+    reset({
+      moduleId: initialValues?.moduleId || defaultModuleId || modules[0]?.id || '',
+      title: initialValues?.title || '',
+      duration: initialValues?.duration || '12:00',
+      videoUrl: initialValues?.videoUrl || '',
+      resourceName: initialValues?.resourceName || '',
+      summary: initialValues?.summary || '',
+    });
+  }, [initialValues, defaultModuleId, modules, reset]);
 
   const videoUrlValue = watch('videoUrl');
 
   const handleFormSubmit = async (values) => {
     await onSubmit?.(values);
-    reset({
-      moduleId: values.moduleId,
-      title: '',
-      duration: '12:00',
-      videoUrl: '',
-      resourceName: '',
-      summary: '',
-    });
+    if (!initialValues) {
+      reset({
+        moduleId: values.moduleId,
+        title: '',
+        duration: '12:00',
+        videoUrl: '',
+        resourceName: '',
+        summary: '',
+      });
+    }
   };
 
   return (
@@ -56,8 +72,9 @@ export default function LessonForm({
           </label>
           <select
             id="lesson-module"
+            disabled={Boolean(initialValues)}
             aria-invalid={errors.moduleId ? 'true' : 'false'}
-            className="h-[42px] w-full rounded-[10px] border border-border bg-surface px-3 text-sm text-text-primary focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+            className="h-[42px] w-full rounded-[10px] border border-border bg-surface px-3 text-sm text-text-primary focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:opacity-60"
             {...register('moduleId', { required: 'Please select a module.' })}
           >
             {modules.map((mod) => (

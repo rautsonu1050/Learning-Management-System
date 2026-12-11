@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   FileText,
   FolderPlus,
+  Pencil,
   PlayCircle,
   Trash2,
 } from 'lucide-react';
@@ -26,6 +27,7 @@ export default function ManageLessons() {
   const [moduleError, setModuleError] = useState('');
   const [isAddingModule, setIsAddingModule] = useState(false);
   const [isTogglingStatus, setIsTogglingStatus] = useState(false);
+  const [editingLesson, setEditingLesson] = useState(null);
 
   const loadCourse = useCallback(async () => {
     setIsLoading(true);
@@ -77,7 +79,19 @@ export default function ManageLessons() {
     }
   };
 
-  const handleAddLesson = async (values) => {
+  const handleSaveLesson = async (values) => {
+    if (editingLesson) {
+      const updatedCourse = await courseService.updateLesson(
+        courseId,
+        editingLesson.moduleId,
+        editingLesson.lesson.id,
+        values
+      );
+      setCourse(updatedCourse);
+      setEditingLesson(null);
+      return;
+    }
+
     const updatedCourse = await courseService.addLesson(courseId, values.moduleId, values);
     setCourse(updatedCourse);
   };
@@ -85,6 +99,9 @@ export default function ManageLessons() {
   const handleDeleteLesson = async (moduleId, lessonId) => {
     const updatedCourse = await courseService.deleteLesson(courseId, moduleId, lessonId);
     setCourse(updatedCourse);
+    if (editingLesson?.lesson?.id === lessonId) {
+      setEditingLesson(null);
+    }
   };
 
   const isPublished = course?.status === 'published';
@@ -172,9 +189,21 @@ export default function ManageLessons() {
             </section>
 
             <section className="edu-card space-y-4 p-5">
-              <h2 className="text-base font-semibold text-heading">Add Lesson</h2>
+              <h2 className="text-base font-semibold text-heading">
+                {editingLesson ? 'Edit Lesson' : 'Add Lesson'}
+              </h2>
               {course.modules && course.modules.length > 0 ? (
-                <LessonForm modules={course.modules} onSubmit={handleAddLesson} />
+                <LessonForm
+                  modules={course.modules}
+                  initialValues={
+                    editingLesson
+                      ? { ...editingLesson.lesson, moduleId: editingLesson.moduleId }
+                      : null
+                  }
+                  submitLabel={editingLesson ? 'Update Lesson' : 'Add Lesson'}
+                  onCancel={editingLesson ? () => setEditingLesson(null) : null}
+                  onSubmit={handleSaveLesson}
+                />
               ) : (
                 <p className="text-sm text-text-secondary">
                   Create a module above first before adding lessons.
@@ -238,14 +267,26 @@ export default function ManageLessons() {
                               </div>
                             </div>
 
-                            <button
-                              type="button"
-                              onClick={() => handleDeleteLesson(mod.id, lesson.id)}
-                              aria-label={`Delete lesson ${lesson.title}`}
-                              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-[#FEE2E2] hover:text-danger"
-                            >
-                              <Trash2 size={15} aria-hidden="true" />
-                            </button>
+                            <div className="flex shrink-0 items-center gap-1">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setEditingLesson({ moduleId: mod.id, lesson })
+                                }
+                                aria-label={`Edit lesson ${lesson.title}`}
+                                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-[#EEF2FF] hover:text-primary"
+                              >
+                                <Pencil size={15} aria-hidden="true" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteLesson(mod.id, lesson.id)}
+                                aria-label={`Delete lesson ${lesson.title}`}
+                                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-[#FEE2E2] hover:text-danger"
+                              >
+                                <Trash2 size={15} aria-hidden="true" />
+                              </button>
+                            </div>
                           </li>
                         ))}
                       </ul>

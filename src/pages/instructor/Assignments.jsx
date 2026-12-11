@@ -1,16 +1,18 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { CheckCircle2, FileText, Plus } from 'lucide-react';
+import { CheckCircle2, FileText, Pencil, Plus } from 'lucide-react';
 import Button from '@/components/common/Button';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import Modal from '@/components/common/Modal';
 import SearchBar from '@/components/common/SearchBar';
 import DashboardLayout from '@/components/layout/DashboardLayout';
 import PageHeader from '@/components/layout/PageHeader';
+import useCourses from '@/hooks/useCourses';
 import { communityService } from '@/services/communityService';
 import { STATUS_STYLES } from '@/utils/constants';
 import { formatShortDate } from '@/utils/formatDate';
 
 export default function Assignments() {
+  const { courses } = useCourses();
   const [assignments, setAssignments] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [query, setQuery] = useState('');
@@ -20,9 +22,11 @@ export default function Assignments() {
   const [scoreInput, setScoreInput] = useState('90');
   const [feedbackInput, setFeedbackInput] = useState('');
 
-  const [isCreateOpen, setIsCreateOpen] = useState(false);
-  const [newTitle, setNewTitle] = useState('');
-  const [newCourse, setNewCourse] = useState('React 19 & Modern Frontend Architecture');
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [editingAssignment, setEditingAssignment] = useState(null);
+  const [formTitle, setFormTitle] = useState('');
+  const [formCourseId, setFormCourseId] = useState('');
+  const [formArtifact, setFormArtifact] = useState('assignment-brief.pdf');
 
   const loadAssignments = useCallback(async () => {
     setIsLoading(true);
@@ -71,16 +75,48 @@ export default function Assignments() {
     setGradingItem(null);
   };
 
-  const handleCreateAssignment = async (event) => {
+  const openCreateModal = () => {
+    setEditingAssignment(null);
+    setFormTitle('');
+    setFormCourseId(courses[0]?.id || '');
+    setFormArtifact('assignment-brief.pdf');
+    setIsFormOpen(true);
+  };
+
+  const openEditModal = (item) => {
+    setEditingAssignment(item);
+    setFormTitle(item.title || '');
+    setFormCourseId(item.courseId || courses[0]?.id || '');
+    setFormArtifact(item.artifactName || 'assignment-brief.pdf');
+    setIsFormOpen(true);
+  };
+
+  const handleSaveAssignment = async (event) => {
     event.preventDefault();
-    if (!newTitle.trim()) return;
-    const created = await communityService.createAssignment({
-      title: newTitle.trim(),
-      courseTitle: newCourse,
-    });
-    setAssignments((prev) => [created, ...prev]);
-    setNewTitle('');
-    setIsCreateOpen(false);
+    if (!formTitle.trim()) return;
+
+    const effectiveCourseId = formCourseId || courses[0]?.id || '';
+    const selectedCourse = courses.find((c) => c.id === effectiveCourseId);
+    const payload = {
+      title: formTitle.trim(),
+      courseId: selectedCourse?.id || null,
+      courseTitle:
+        selectedCourse?.title || editingAssignment?.courseTitle || 'General Course',
+      artifactName: formArtifact.trim() || 'assignment-brief.pdf',
+    };
+
+    if (editingAssignment) {
+      const updated = await communityService.updateAssignment(editingAssignment.id, payload);
+      setAssignments((prev) =>
+        prev.map((item) => (item.id === editingAssignment.id ? updated : item))
+      );
+    } else {
+      const created = await communityService.createAssignment(payload);
+      setAssignments((prev) => [created, ...prev]);
+    }
+
+    setIsFormOpen(false);
+    setEditingAssignment(null);
   };
 
   return (
@@ -96,7 +132,7 @@ export default function Assignments() {
           <Button
             variant="primary"
             leftIcon={<Plus size={16} />}
-            onClick={() => setIsCreateOpen(true)}
+            onClick={openCreateModal}
           >
             New Assignment
           </Button>
@@ -177,13 +213,23 @@ export default function Assignments() {
                   </div>
                 </div>
 
-                <Button
-                  size="sm"
-                  variant={item.status === 'approved' ? 'outline' : 'primary'}
-                  onClick={() => openGradeModal(item)}
-                >
-                  {item.status === 'approved' ? 'Update Grade' : 'Grade Submission'}
-                </Button>
+                <div className="flex shrink-0 items-center gap-2">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    leftIcon={<Pencil size={14} />}
+                    onClick={() => openEditModal(item)}
+                  >
+                    Edit
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant={item.status === 'approved' ? 'outline' : 'primary'}
+                    onClick={() => openGradeModal(item)}
+                  >
+                    {item.status === 'approved' ? 'Update Grade' : 'Grade Submission'}
+                  </Button>
+                </div>
               </article>
             );
           })}
@@ -245,12 +291,12 @@ export default function Assignments() {
       </Modal>
 
       <Modal
-        isOpen={isCreateOpen}
-        onClose={() => setIsCreateOpen(false)}
-        title="Publish New Assignment"
+        isOpen={isFormOpen}
+        onClose={() => setIsFormOpen(false)}
+        title={editingAssignment ? 'Edit Assignment' : 'Publish New Assignment'}
         size="sm"
       >
-        <form onSubmit={handleCreateAssignment} className="space-y-4">
+        <form onSubmit={handleSaveAssignment} className="space-y-4">
           <div>
             <label
               htmlFor="new-asg-title"
@@ -262,8 +308,8 @@ export default function Assignments() {
               id="new-asg-title"
               type="text"
               required
-              value={newTitle}
-              onChange={(e) => setNewTitle(e.target.value)}
+              value={formTitle}
+              onChange={(e) => setFormTitle(e.target.value)}
               placeholder="e.g., Build a Reusable Pagination Hook"
               className="h-[42px] w-full rounded-[10px] border border-border bg-surface px-3.5 text-sm text-text-primary focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
             />
@@ -275,20 +321,41 @@ export default function Assignments() {
             >
               Course
             </label>
-            <input
+            <select
               id="new-asg-course"
+              value={formCourseId || courses[0]?.id || ''}
+              onChange={(e) => setFormCourseId(e.target.value)}
+              className="h-[42px] w-full rounded-[10px] border border-border bg-surface px-3 text-sm text-text-primary focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+            >
+              {courses.map((course) => (
+                <option key={course.id} value={course.id}>
+                  {course.title}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label
+              htmlFor="new-asg-artifact"
+              className="mb-1.5 block text-sm font-medium text-heading"
+            >
+              Brief / Resource Filename or URL
+            </label>
+            <input
+              id="new-asg-artifact"
               type="text"
-              value={newCourse}
-              onChange={(e) => setNewCourse(e.target.value)}
+              value={formArtifact}
+              onChange={(e) => setFormArtifact(e.target.value)}
+              placeholder="assignment-brief.pdf"
               className="h-[42px] w-full rounded-[10px] border border-border bg-surface px-3.5 text-sm text-text-primary focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
             />
           </div>
           <div className="flex justify-end gap-2 pt-2">
-            <Button variant="outline" onClick={() => setIsCreateOpen(false)}>
+            <Button variant="outline" onClick={() => setIsFormOpen(false)}>
               Cancel
             </Button>
             <Button type="submit" variant="primary">
-              Publish Assignment
+              {editingAssignment ? 'Save Changes' : 'Publish Assignment'}
             </Button>
           </div>
         </form>

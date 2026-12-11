@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ClipboardCheck, Clock, HelpCircle, Target, Trash2 } from 'lucide-react';
+import { ClipboardCheck, Clock, HelpCircle, Pencil, Target, Trash2 } from 'lucide-react';
 import Button from '@/components/common/Button';
 
 export default function QuizCard({
@@ -45,11 +45,18 @@ export default function QuizCard({
       <div className="flex items-center justify-between gap-2 border-t border-border pt-4">
         {mode === 'instructor' ? (
           <>
-            <Link to={`/instructor/courses/${quiz.courseId}`}>
-              <Button size="sm" variant="outline">
-                View Course
-              </Button>
-            </Link>
+            <div className="flex items-center gap-2">
+              <Link to={`/instructor/courses/${quiz.courseId}`}>
+                <Button size="sm" variant="outline">
+                  View Course
+                </Button>
+              </Link>
+              <Link to={`/instructor/quizzes/${quiz.id}/edit`}>
+                <Button size="sm" variant="secondary" leftIcon={<Pencil size={13} />}>
+                  Edit
+                </Button>
+              </Link>
+            </div>
             {onDelete && (
               <button
                 type="button"

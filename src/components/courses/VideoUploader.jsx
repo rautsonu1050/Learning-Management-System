@@ -1,12 +1,15 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Film, Link2, Upload, X } from 'lucide-react';
 import Button from '@/components/common/Button';
+import CustomYouTubePlayer, {
+  extractYouTubeVideoId,
+} from '@/components/courses/CustomYouTubePlayer';
 
 export default function VideoUploader({
   value = '',
   onChange,
   error = '',
-  label = 'Lesson Video',
+  label = 'Lesson Video (YouTube or MP4 URL)',
 }) {
   const urlInputId = useId();
   const fileInputRef = useRef(null);
@@ -47,6 +50,8 @@ export default function VideoUploader({
     onChange?.('');
   };
 
+  const youtubeVideoId = value ? extractYouTubeVideoId(value) : null;
+
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -54,7 +59,7 @@ export default function VideoUploader({
           {label}
         </label>
         <span className="text-[11px] font-medium text-text-muted">
-          Demo mode: URL or local MP4/WebM preview
+          Paste YouTube link or direct MP4 URL
         </span>
       </div>
 
@@ -71,7 +76,7 @@ export default function VideoUploader({
             setSelectedFileName('');
             onChange?.(e.target.value);
           }}
-          placeholder="https://example.com/lesson-video.mp4"
+          placeholder="https://www.youtube.com/watch?v=... or https://example.com/lesson.mp4"
           aria-invalid={error ? 'true' : 'false'}
           className={[
             'h-[42px] w-full rounded-[10px] border bg-surface pl-10 pr-10 text-sm text-text-primary placeholder:text-text-muted',
@@ -127,12 +132,20 @@ export default function VideoUploader({
             <Film size={14} aria-hidden="true" />
             <span className="truncate">{selectedFileName || value}</span>
           </div>
-          <video
-            src={value}
-            controls
-            preload="metadata"
-            className="aspect-video w-full bg-black"
-          />
+          {youtubeVideoId ? (
+            <CustomYouTubePlayer
+              videoId={youtubeVideoId}
+              title="Lesson video preview"
+            />
+          ) : (
+            <video
+              src={value}
+              controls
+              controlsList="nodownload"
+              preload="metadata"
+              className="aspect-video w-full bg-black"
+            />
+          )}
         </div>
       )}
     </div>

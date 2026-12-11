@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   AlertCircle,
+  Award,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -11,14 +12,21 @@ import {
 } from 'lucide-react';
 import Button from '@/components/common/Button';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
+import CertificateModal from '@/components/courses/CertificateModal';
+import CustomYouTubePlayer, {
+  extractYouTubeVideoId,
+} from '@/components/courses/CustomYouTubePlayer';
 import DashboardLayout from '@/components/layout/DashboardLayout';
 import PageHeader from '@/components/layout/PageHeader';
 import StudentNavbar from '@/components/layout/StudentNavbar';
 import StudentSidebar from '@/components/layout/StudentSidebar';
 import useAuth from '@/hooks/useAuth';
 import { courseService } from '@/services/courseService';
+import { LIVE_SYNC_EVENT } from '@/services/notificationService';
 import { quizService } from '@/services/quizService';
 import { studentService } from '@/services/studentService';
+
+const AUTO_COMPLETE_PERCENT = 90;
 
 export default function VideoLesson() {
   const { courseId } = useParams();
@@ -28,37 +36,63 @@ export default function VideoLesson() {
   const [courseQuiz, setCourseQuiz] = useState(null);
   const [activeLessonId, setActiveLessonId] = useState('');
   const [completedIds, setCompletedIds] = useState([]);
+  const [watchedPercent, setWatchedPercent] = useState(0);
+  const [autoCompleteBanner, setAutoCompleteBanner] = useState('');
+  const [isCertificateOpen, setIsCertificateOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const loadCoursePlayer = useCallback(async () => {
-    setIsLoading(true);
-    setError('');
-    try {
-      const [loadedCourse, linkedQuiz, enrolledList] = await Promise.all([
-        courseService.getCourseById(courseId),
-        quizService.getQuizByCourseId(courseId),
-        user ? studentService.getEnrolledCourses(user) : [],
-      ]);
-      setCourse(loadedCourse);
-      setCourseQuiz(linkedQuiz);
+  const completedIdsRef = useRef([]);
+  const autoCompletingRef = useRef(new Set());
 
-      const firstLesson = loadedCourse.modules?.[0]?.lessons?.[0];
-      if (firstLesson) {
-        setActiveLessonId((prev) => prev || firstLesson.id);
+  useEffect(() => {
+    completedIdsRef.current = completedIds;
+  }, [completedIds]);
+
+  const loadCoursePlayer = useCallback(
+    async ({ silent = false } = {}) => {
+      if (!silent) {
+        setIsLoading(true);
       }
+      setError('');
+      try {
+        const [loadedCourse, linkedQuiz, enrolledList] = await Promise.all([
+          courseService.getCourseById(courseId),
+          quizService.getQuizByCourseId(courseId),
+          user ? studentService.getEnrolledCourses(user) : [],
+        ]);
+        setCourse(loadedCourse);
+        setCourseQuiz(linkedQuiz);
 
-      const matched = enrolledList.find((item) => item.id === courseId);
-      setCompletedIds(matched?.completedLessonIds || []);
-    } catch (err) {
-      setError(err.message || 'Unable to load course lessons.');
-    } finally {
-      setIsLoading(false);
-    }
-  }, [courseId, user]);
+        const firstLesson = loadedCourse.modules?.[0]?.lessons?.[0];
+        if (firstLesson) {
+          setActiveLessonId((prev) => prev || firstLesson.id);
+        }
+
+        const matched = enrolledList.find((item) => item.id === courseId);
+        setCompletedIds(matched?.completedLessonIds || []);
+      } catch (err) {
+        setError(err.message || 'Unable to load course lessons.');
+      } finally {
+        if (!silent) {
+          setIsLoading(false);
+        }
+      }
+    },
+    [courseId, user]
+  );
 
   useEffect(() => {
     loadCoursePlayer();
+    const handleSync = () => loadCoursePlayer({ silent: true });
+    window.addEventListener(LIVE_SYNC_EVENT, handleSync);
+    window.addEventListener('focus', handleSync);
+    window.addEventListener('storage', handleSync);
+    return () => {
+      window.removeEventListener(LIVE_SYNC_EVENT, handleSync);
+      window.removeEventListener('focus', handleSync);
+      window.removeEventListener('storage', handleSync);
+    };
   }, [loadCoursePlayer]);
 
   const orderedLessons = useMemo(() => {
@@ -72,6 +106,11 @@ export default function VideoLesson() {
   const activeLesson =
     activeIndex >= 0 ? orderedLessons[activeIndex] : orderedLessons[0] || null;
 
+  useEffect(() => {
+    setWatchedPercent(0);
+    setAutoCompleteBanner('');
+  }, [activeLesson?.id]);
+
   const progressPercent =
     orderedLessons.length > 0
       ? Math.round((completedIds.length / orderedLessons.length) * 100)
@@ -84,12 +123,55 @@ export default function VideoLesson() {
       course,
       activeLesson.id
     );
-    setCompletedIds(result.completedLessonIds || []);
+    const nextIds = result.completedLessonIds || [];
+    setCompletedIds(nextIds);
+    if (!nextIds.includes(activeLesson.id)) {
+      autoCompletingRef.current.delete(activeLesson.id);
+    }
+  };
+
+  const handleAutoComplete = useCallback(
+    async (lesson) => {
+      if (!user || !course || !lesson?.id) return;
+      if (
+        completedIdsRef.current.includes(lesson.id) ||
+        autoCompletingRef.current.has(lesson.id)
+      ) {
+        return;
+      }
+
+      autoCompletingRef.current.add(lesson.id);
+      try {
+        const result = await studentService.toggleLessonCompletion(
+          user,
+          course,
+          lesson.id
+        );
+        setCompletedIds(result.completedLessonIds || []);
+        setAutoCompleteBanner(`"${lesson.title}" automatically marked as complete!`);
+      } catch {
+        autoCompletingRef.current.delete(lesson.id);
+      }
+    },
+    [user, course]
+  );
+
+  const handleHtml5TimeUpdate = (event) => {
+    const video = event.currentTarget;
+    if (!video.duration || !activeLesson) return;
+    const percent = Math.min(100, Math.round((video.currentTime / video.duration) * 100));
+    setWatchedPercent((prev) => Math.max(prev, percent));
+    if (percent >= AUTO_COMPLETE_PERCENT) {
+      handleAutoComplete(activeLesson);
+    }
   };
 
   const isCurrentCompleted = activeLesson
     ? completedIds.includes(activeLesson.id)
     : false;
+  const youtubeVideoId = activeLesson?.videoUrl
+    ? extractYouTubeVideoId(activeLesson.videoUrl)
+    : null;
 
   return (
     <DashboardLayout
@@ -119,6 +201,25 @@ export default function VideoLesson() {
         }
       />
 
+      {autoCompleteBanner && (
+        <div
+          role="status"
+          className="flex items-center justify-between gap-3 rounded-[10px] border border-[#BBF7D0] bg-[#DCFCE7] px-4 py-3 text-sm text-[#15803D]"
+        >
+          <div className="flex items-center gap-2">
+            <CheckCircle2 size={18} className="shrink-0" aria-hidden="true" />
+            <span>{autoCompleteBanner}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setAutoCompleteBanner('')}
+            className="text-xs font-semibold underline"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
       {isLoading ? (
         <div className="flex min-h-[300px] items-center justify-center">
           <LoadingSpinner size="lg" showLabel label="Loading course player..." />
@@ -140,13 +241,32 @@ export default function VideoLesson() {
           <div className="space-y-5 xl:col-span-8">
             <div className="edu-card overflow-hidden">
               {activeLesson.videoUrl ? (
-                <video
-                  key={activeLesson.id}
-                  src={activeLesson.videoUrl}
-                  controls
-                  preload="metadata"
-                  className="aspect-video w-full bg-black"
-                />
+                youtubeVideoId ? (
+                  <CustomYouTubePlayer
+                    key={`${activeLesson.id}-${youtubeVideoId}`}
+                    videoId={youtubeVideoId}
+                    title={activeLesson.title}
+                    completionThreshold={AUTO_COMPLETE_PERCENT}
+                    onProgress={({ percent }) =>
+                      setWatchedPercent((prev) => Math.max(prev, percent))
+                    }
+                    onAutoComplete={() => handleAutoComplete(activeLesson)}
+                  />
+                ) : (
+                  <video
+                    key={`${activeLesson.id}-${activeLesson.videoUrl}`}
+                    src={activeLesson.videoUrl}
+                    controls
+                    controlsList="nodownload"
+                    preload="metadata"
+                    onTimeUpdate={handleHtml5TimeUpdate}
+                    onEnded={() => {
+                      setWatchedPercent(100);
+                      handleAutoComplete(activeLesson);
+                    }}
+                    className="aspect-video w-full bg-black"
+                  />
+                )
               ) : (
                 <div className="flex aspect-video flex-col items-center justify-center gap-2 bg-sidebar text-white">
                   <PlayCircle size={40} className="text-primary" aria-hidden="true" />
@@ -159,9 +279,16 @@ export default function VideoLesson() {
               <div className="space-y-4 p-5 sm:p-6">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-primary">
-                      {activeLesson.moduleTitle}
-                    </p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+                        {activeLesson.moduleTitle}
+                      </p>
+                      {activeLesson.videoUrl && !isCurrentCompleted && (
+                        <span className="rounded-full bg-background px-2.5 py-0.5 text-[11px] font-medium tabular-nums text-text-secondary">
+                          Watched: {watchedPercent}% (auto-completes at {AUTO_COMPLETE_PERCENT}%)
+                        </span>
+                      )}
+                    </div>
                     <h2 className="mt-1 text-xl font-bold text-heading">
                       {activeLesson.title}
                     </h2>
@@ -251,6 +378,18 @@ export default function VideoLesson() {
               <p className="text-xs text-text-secondary">
                 {completedIds.length} of {orderedLessons.length} lessons completed
               </p>
+
+              {progressPercent >= 100 && (
+                <Button
+                  size="sm"
+                  variant="primary"
+                  fullWidth
+                  leftIcon={<Award size={15} />}
+                  onClick={() => setIsCertificateOpen(true)}
+                >
+                  Download Certificate
+                </Button>
+              )}
             </div>
 
             <div className="edu-card overflow-hidden">
@@ -311,6 +450,14 @@ export default function VideoLesson() {
           </aside>
         </div>
       )}
+
+      <CertificateModal
+        isOpen={isCertificateOpen}
+        onClose={() => setIsCertificateOpen(false)}
+        course={course}
+        studentName={user?.name}
+        studentId={user?.id}
+      />
     </DashboardLayout>
   );
 }

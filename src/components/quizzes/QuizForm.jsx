@@ -1,25 +1,43 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { CheckCircle2, Trash2 } from 'lucide-react';
 import Button from '@/components/common/Button';
 import QuestionForm from '@/components/quizzes/QuestionForm';
 
-export default function QuizForm({ courses = [], onSubmit, onCancel }) {
-  const [questions, setQuestions] = useState([]);
+export default function QuizForm({
+  courses = [],
+  initialValues = null,
+  onSubmit,
+  onCancel,
+}) {
+  const [questions, setQuestions] = useState(initialValues?.questions || []);
   const [questionError, setQuestionError] = useState('');
 
   const {
     register,
     handleSubmit,
+    reset,
     formState: { errors, isSubmitting },
   } = useForm({
     defaultValues: {
-      title: '',
-      courseId: courses[0]?.id || '',
-      passingScore: 70,
-      timeLimitMinutes: 15,
+      title: initialValues?.title || '',
+      courseId: initialValues?.courseId || courses[0]?.id || '',
+      passingScore: initialValues?.passingScore ?? 70,
+      timeLimitMinutes: initialValues?.timeLimitMinutes ?? 15,
     },
   });
+
+  useEffect(() => {
+    if (initialValues) {
+      setQuestions(initialValues.questions || []);
+      reset({
+        title: initialValues.title || '',
+        courseId: initialValues.courseId || courses[0]?.id || '',
+        passingScore: initialValues.passingScore ?? 70,
+        timeLimitMinutes: initialValues.timeLimitMinutes ?? 15,
+      });
+    }
+  }, [initialValues, courses, reset]);
 
   const handleAddQuestion = (question) => {
     setQuestionError('');
@@ -177,7 +195,7 @@ export default function QuizForm({ courses = [], onSubmit, onCancel }) {
           <ul className="space-y-2.5">
             {questions.map((q, index) => (
               <li
-                key={q.id}
+                key={q.id || index}
                 className="flex items-start justify-between gap-3 rounded-[10px] border border-border bg-surface p-4"
               >
                 <div className="space-y-1.5">
