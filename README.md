@@ -35,7 +35,6 @@ By default, `.env` runs with `VITE_USE_MOCK_DATA=true` using seeded data and `lo
 
 | Role | Email | Password |
 | :--- | :--- | :--- |
-| **Instructor** | `instructor@edulearn.com` | `Password@123` |
 | **Student** | `student@edulearn.com` | `Password@123` |
 
 *(You can also register new Instructor or Student accounts on `/register`.)*
