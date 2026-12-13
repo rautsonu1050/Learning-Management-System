@@ -89,7 +89,9 @@ export function useCourses() {
 
   const createCourse = useCallback(async (payload, instructor) => {
     const created = await courseService.createCourse(payload, instructor);
-    setCourses((prev) => [created, ...prev]);
+    setCourses((prev) =>
+      prev.some((item) => item.id === created.id) ? prev : [created, ...prev]
+    );
     return created;
   }, []);
 
