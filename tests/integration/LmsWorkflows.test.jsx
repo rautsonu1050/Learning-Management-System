@@ -18,7 +18,14 @@ function renderApp(initialEntries = ['/']) {
 }
 
 function seedLoggedInUser(role = 'instructor') {
-  const account = DEMO_ACCOUNTS.find((acc) => acc.role === role);
+  const account =
+    DEMO_ACCOUNTS.find((acc) => acc.role === role) || {
+      id: 'inst-1',
+      name: 'Dr. Sarah Jenkins',
+      email: 'instructor@edulearn.com',
+      role: 'instructor',
+      title: 'Senior Full-Stack Instructor',
+    };
   const { password: _removed, ...safeUser } = account;
   localStorage.setItem(STORAGE_KEYS.AUTH_TOKEN, `demo-token-${safeUser.id}`);
   localStorage.setItem(STORAGE_KEYS.AUTH_USER, JSON.stringify(safeUser));
@@ -30,17 +37,20 @@ describe('EduLearn LMS Integration Workflows', () => {
     localStorage.clear();
   });
 
-  it('redirects unauthenticated users to login and completes instructor login flow', async () => {
+  it('redirects unauthenticated users to login and completes student demo login flow', async () => {
     const user = userEvent.setup();
     renderApp(['/instructor/dashboard']);
 
     expect(await screen.findByText('Login to Your Account')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /Demo Instructor/i })
+    ).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: /Demo Instructor/i }));
+    await user.click(screen.getByRole('button', { name: /Demo Student/i }));
     await user.click(screen.getByRole('button', { name: /Sign In/i }));
 
     expect(
-      await screen.findByText(/Welcome back, Dr\. Sarah Jenkins/i)
+      await screen.findByText(/Welcome back, Alex Rivera/i)
     ).toBeInTheDocument();
   });
 
