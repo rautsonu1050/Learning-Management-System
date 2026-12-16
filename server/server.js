@@ -4,6 +4,7 @@ import express from 'express';
 import { connectDB } from './config/db.js';
 import { errorHandler, notFound } from './middleware/errorMiddleware.js';
 import User from './models/User.js';
+import agentRoutes from './routes/agentRoutes.js';
 import analyticsRoutes from './routes/analyticsRoutes.js';
 import assignmentRoutes from './routes/assignmentRoutes.js';
 import authRoutes from './routes/authRoutes.js';
@@ -60,6 +61,7 @@ const routeMounts = [
   ['/messages', messageRoutes],
   ['/notifications', notificationRoutes],
   ['/analytics', analyticsRoutes],
+  ['/agent', agentRoutes],
 ];
 
 routeMounts.forEach(([path, router]) => {
